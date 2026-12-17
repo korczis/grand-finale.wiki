@@ -22,5 +22,7 @@
 | [cycle-3-agree-light.svg](https://github.com/korczis/grand-finale/blob/main/site/static/img/cycle-3-agree-light.svg) | — |
 | [cycle-4-release-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/img/cycle-4-release-dark.svg) | — |
 | [cycle-4-release-light.svg](https://github.com/korczis/grand-finale/blob/main/site/static/img/cycle-4-release-light.svg) | — |
+| [terminal-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/img/terminal-dark.svg) | — |
+| [terminal-light.svg](https://github.com/korczis/grand-finale/blob/main/site/static/img/terminal-light.svg) | — |
 
 <!-- readme-index:end -->
