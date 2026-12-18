@@ -34,6 +34,8 @@ Generated and committed, so `cargo xtask gen --check` refuses a stale picture. S
 | [audience-outage.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-outage.svg) | — |
 | [audience-partition-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-partition-dark.svg) | — |
 | [audience-partition.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-partition.svg) | — |
+| [audience-ride-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-ride-dark.svg) | — |
+| [audience-ride.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-ride.svg) | — |
 | [audience-ridge-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-ridge-dark.svg) | — |
 | [audience-ridge.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-ridge.svg) | — |
 | [audience-station-dark.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/audience-station-dark.svg) | — |
@@ -53,6 +55,7 @@ Generated and committed, so `cargo xtask gen --check` refuses a stale picture. S
 | [person-recipient.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/person-recipient.svg) | — |
 | [person-trusted-friend.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/person-trusted-friend.svg) | — |
 | [persona-away.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/persona-away.svg) | — |
+| [persona-ride.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/persona-ride.svg) | — |
 | [plan-challenge.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/plan-challenge.svg) | — |
 | [plan-confirmed.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/plan-confirmed.svg) | — |
 | [plan-friends.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/plan-friends.svg) | — |
@@ -82,6 +85,7 @@ Generated and committed, so `cargo xtask gen --check` refuses a stale picture. S
 | [timeline-malformed-and-duplicates.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-malformed-and-duplicates.svg) | — |
 | [timeline-no-agreement.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-no-agreement.svg) | — |
 | [timeline-partition-recovery.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-partition-recovery.svg) | — |
+| [timeline-ride-without-a-return.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-ride-without-a-return.svg) | — |
 | [timeline-silent-release.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-silent-release.svg) | — |
 | [timeline-timely-confirmation.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-timely-confirmation.svg) | — |
 | [timeline-trusted-person-reaches.svg](https://github.com/korczis/grand-finale/blob/main/site/static/gen/timeline-trusted-person-reaches.svg) | — |

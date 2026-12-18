@@ -28,6 +28,7 @@ Simulator scenarios (grand-finale.scenario/v1): each one plays a situation and s
 | [malformed-and-duplicates.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/malformed-and-duplicates.scenario.json) | Malformed input and duplicates |
 | [no-agreement.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/no-agreement.scenario.json) | Coordinators never reach agreement |
 | [partition-recovery.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/partition-recovery.scenario.json) | Divided network, then recovery |
+| [ride-without-a-return.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/ride-without-a-return.scenario.json) | A ride without a return |
 | [silent-release.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/silent-release.scenario.json) | Verified silence leads to a simulated release |
 | [timely-confirmation.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/timely-confirmation.scenario.json) | Timely deliberate confirmation |
 | [trusted-person-reaches.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/trusted-person-reaches.scenario.json) | A trusted person gets in touch |

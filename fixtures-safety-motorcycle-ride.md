@@ -2,8 +2,8 @@
 
 # motorcycle-ride
 
-A two-hour motorcycle ride with a heartbeat every 15 minutes: the seven outcomes of the Grand
-Finale Safety brief, each with its recorded trace.
+A two-hour motorcycle ride with a heartbeat every 15 minutes: the nine outcomes a page
+shows minute by minute, each with its recorded trace.
 
 The session [`motorcycle-ride.session.json`](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride.session.json): Jonas rides out and
 back along an agreed corridor, 10:00 to 12:00, and authorizes the session himself. His partner may
@@ -27,10 +27,14 @@ confirmed by the engine.
 | [late-return.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/late-return.trace.json) | Recorded trace: Late return |
 | [lost-connectivity.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/lost-connectivity.scenario.json) | Lost connectivity |
 | [lost-connectivity.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/lost-connectivity.trace.json) | Recorded trace: Lost connectivity |
+| [missed-check-in.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/missed-check-in.scenario.json) | Missed check-in |
+| [missed-check-in.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/missed-check-in.trace.json) | Recorded trace: Missed check-in |
 | [no-observer-available.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/no-observer-available.scenario.json) | No observer available |
 | [no-observer-available.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/no-observer-available.trace.json) | Recorded trace: No observer available |
 | [normal-completion.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/normal-completion.scenario.json) | Normal completion |
 | [normal-completion.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/normal-completion.trace.json) | Recorded trace: Normal completion |
+| [position-unavailable.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/position-unavailable.scenario.json) | Position unavailable |
+| [position-unavailable.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/position-unavailable.trace.json) | Recorded trace: Position unavailable |
 | [possible-incident.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/possible-incident.scenario.json) | Possible incident |
 | [possible-incident.trace.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/possible-incident.trace.json) | Recorded trace: Possible incident |
 | [route-deviation.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/safety/motorcycle-ride/route-deviation.scenario.json) | Route deviation |

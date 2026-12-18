@@ -46,6 +46,8 @@
 | [no-agreement.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/no-agreement.en.json) | Too few servers answer |
 | [partition-recovery.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/partition-recovery.cs.json) | Síť se rozdělí a zase spojí |
 | [partition-recovery.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/partition-recovery.en.json) | The network splits and heals |
+| [ride-without-a-return.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/ride-without-a-return.cs.json) | Po jízdě na motorce se neozval |
+| [ride-without-a-return.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/ride-without-a-return.en.json) | No answer after a motorcycle ride |
 | [silent-release.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/silent-release.cs.json) | Dva přátelé tě nezastihnou |
 | [silent-release.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/silent-release.en.json) | Two friends cannot reach you |
 | [timely-confirmation.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/cases/timely-confirmation.cs.json) | Ozveš se včas |

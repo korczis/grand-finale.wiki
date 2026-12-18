@@ -25,6 +25,7 @@
 | [glossary.toml](https://github.com/korczis/grand-finale/blob/main/registry/glossary.toml) | The glossary: each term once, in both languages. |
 | [navigation.toml](https://github.com/korczis/grand-finale/blob/main/registry/navigation.toml) | How a visitor finds things: the sidebar's areas, the task groups of the features and of both connector families, the catalogue tree, and the words the search understands. |
 | [rules.toml](https://github.com/korczis/grand-finale/blob/main/registry/rules.toml) | Rules: what the runtime enforces. |
+| [sessions.toml](https://github.com/korczis/grand-finale/blob/main/registry/sessions.toml) | The safety sessions the site shows, minute by minute: what each recorded case is called and what its moments say. |
 | [site.toml](https://github.com/korczis/grand-finale/blob/main/registry/site.toml) | Site-wide text: the home page, section pages, FAQ and UI strings. |
 | [stories.toml](https://github.com/korczis/grand-finale/blob/main/registry/stories.toml) | The story of every use case in four lengths: one sentence, a lead (perex), a paragraph and the four parts of a page that prints on one A4 sheet. |
 | [templates.toml](https://github.com/korczis/grand-finale/blob/main/registry/templates.toml) | Plan templates: one per fixture plan in fixtures/plans/ that a cycle scenario replays, each a persona and a plain-language text for every node of its plan, in Czech and English. |
