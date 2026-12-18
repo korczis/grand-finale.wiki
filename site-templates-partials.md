@@ -12,6 +12,6 @@ Template partials: navbar, sidebar folder tree, page header, folder cards and th
 |---|---|
 | [footer.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/footer.html) | Flowbite sitemap footer (adapted): the sections and audiences of the page's language, the engineers' door (engineers_keys, source, wiki, decisions) and the build that served the page. |
 | [navbar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/navbar.html) | Flowbite Pro application shell: the top bar. |
-| [sidebar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/sidebar.html) | Flowbite Pro application shell: the sidebar. |
+| [sidebar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/sidebar.html) | The one localized sidebar, a Flowbite Pro collapsible sidebar (admin dashboard shell) on every page: the areas and groups of registry/navigation.toml over the pages the generator built (xtask/src/nav.rs writes gen/nav/sidebar.<lang>.json). |
 
 <!-- readme-index:end -->

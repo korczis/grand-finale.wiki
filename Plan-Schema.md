@@ -5,7 +5,7 @@ the WASM build and the site all read this one model. Every type refuses unknown 
 (`deny_unknown_fields`). This page is written from `crates/gf-model/src/plan.rs` and
 `crates/gf-model/src/validate.rs`.
 
-> **Landing note.** These files land with PR #1 (`feat/engine-simulator`). A generated JSON
+> **Source.** `crates/gf-model/src/plan.rs`. A generated JSON
 > Schema is not written yet: the types derive `schemars::JsonSchema` behind the crate feature
 > `schema`, but no generator emits a schema file (proposed).
 > The reader's version: [What you declare, what is inferred and what the runtime enforces](https://korczis.github.io/grand-finale/en/architecture/plan-model/) in Mechanisms and principles.
@@ -16,7 +16,7 @@ the WASM build and the site all read this one model. Every type refuses unknown 
 |---|---|
 | Parsing, validation, S1, digest, authorization check | implemented |
 | Channels, documents and effects | simulated (`carrier` must be `simulated`, documents must be synthetic) |
-| Reauthorization rules for riskier changes (cooling-off, second channel, notice) | proposed (ADR 0002) |
+| Reauthorization rules for riskier changes (cooling-off, second channel, notice) | proposed (ADR 0006) |
 
 ## Top level
 
@@ -106,7 +106,7 @@ by `met`, and takes no `unknown` edge. A violating path is the error `unsafe_pat
 `bad_public_key`, `shared_key`, `live_carrier`, `real_document`, `bad_language`,
 `policy_too_large`, `schedule_count`, `span_bounds`, `bad_span`, `bad_instant`,
 `unknown_policy`, `no_channels`, `unknown_channel`, `bad_purpose`, `bad_health_threshold`,
-`bad_reference`, `bad_confirmations`, `bad_routes`, `bad_route`, `grace_bounds`, `no_friends`,
+`bad_reference`, `missing_reference`, `bad_confirmations`, `bad_routes`, `bad_route`, `grace_bounds`, `no_friends`,
 `not_a_friend`, `bad_contact_threshold`, `bad_threshold`, `unknown_document`, `bad_message`,
 `no_recipients`, `unknown_recipient`, `bad_coordinator`, `bad_rounds`, `bad_reason`,
 `dangling_edge`, `bad_outcome`, `duplicate_outcome`, `edge_into_schedule`,
@@ -114,7 +114,11 @@ by `met`, and takes no `unknown` edge. A violating path is the error `unsafe_pat
 
 ### Warning codes
 
-`no_parent` (a revision after 1 without `parent_digest`), `minority_threshold`, `unreachable`,
+`no_parent` (a revision after 1 without `parent_digest`), `minority_threshold`, `window_fills_the_period` (the window
+and the hour its channel reports may take leave no time before the next cycle, which is then skipped),
+`weaker_quorum` (a quorum
+that failed is asked again for fewer friends on the way to an action), `unreachable`,
+`reference_not_passed` (a route leads to a window or a quorum without its challenge or attestation),
 `unauthorized` (the runtime pauses an unauthorized revision).
 
 ## Digest and authorization
@@ -161,5 +165,5 @@ keys from the test keys, derives the `journalist-cautious` variant and signs bot
 ## Related
 
 [[Glossary]] · [[Cycle Evaluation]] · [[Rhai Policy Sandbox]] ·
-[ADR 0002](https://github.com/korczis/grand-finale/blob/main/docs/adr/0002-plan-model-and-authorization.md) ·
+[ADR 0006](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0006-plan-model-and-authorization.md) ·
 [Only an authorized plan revision runs](https://korczis.github.io/grand-finale/en/rules/authorized-revision/)

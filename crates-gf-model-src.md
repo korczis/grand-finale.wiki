@@ -8,11 +8,17 @@ Grand Finale contracts.
 
 **Path:** [Grand Finale](Home) / [crates](crates) / [gf-model](crates-gf-model) / src
 
+| Folder | What it holds |
+|---|---|
+| [safety/](crates-gf-model-src-safety) | Safety Sessions (ADR 0015): time-bounded monitoring whose geography is evidence, decided in Rust only. |
+
 | File | What it is |
 |---|---|
 | [canonical.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/canonical.rs) | GF-CJ1, the canonical JSON profile every digest and signature is computed over. |
 | [crypto.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/crypto.rs) | Signed statements: what a principal, a friend or a coordinator signs, and how it is checked. |
+| [describe.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/describe.rs) | A plan in plain sentences, `grand-finale.plan-in-words/v1`: when the challenge comes, what counts as an answer, who can step in, what an outage does and what may be handed over. Every sentence is composed from the typed plan and its edges, never from a template's text, so it follows an edit and cannot promise what the plan does not say. The browser and the command line call the same function with the same words. |
 | [evidence.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/evidence.rs) | Evidence log `grand-finale.evidence/v1` and the statements evidence carries. |
+| [graph.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/graph.rs) | The graph projection `grand-finale.graph/v1`: a plan as the nodes and labelled edges the site's graph component draws. `cargo xtask gen` writes one file per fixture plan and language under `site/static/gen/graph/`, and the browser engine projects the plan being edited (gf-wasm, op `project`), so a drawing made ahead and one made live cannot differ. It is derived from the typed plan and gf-model's node-kind registry, never written by hand, and carries no layout: the browser lays it out with ELK, and the plan's `ui` positions (which the authorized digest excludes) are not read, so no visual field can reach authorization. |
 | [lib.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/lib.rs) | Grand Finale contracts. |
 | [plan.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/plan.rs) | The plan document `grand-finale.plan/v1`: declared intent as a typed, acyclic graph of one cycle. Recurrence lives in the schedule node, never in an edge. |
 | [time.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/time.rs) | Virtual time: UTC instants as whole seconds and spans written as `<n>d`, `<n>h` or `<n>m`. |

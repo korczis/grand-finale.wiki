@@ -25,15 +25,19 @@ overwritten. Pages in the wiki that this folder does not hold are left untouched
 | File | What it is |
 |---|---|
 | [ADR-Index.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/ADR-Index.md) | ADR Index: the architecture and product decisions, where they live, and their status |
+| [API-and-Tools.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/API-and-Tools.md) | API and Tools: the static JSON API, WebMCP in the browser and the stdio MCP server |
 | [Actions-and-Recovery.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Actions-and-Recovery.md) | Actions and Recovery: R1, node agreement, the hold, the stand-down, effect ids and replay recovery |
 | [Adapter-Authoring.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Adapter-Authoring.md) | Adapter Authoring: the Clock, Store and ActionSink traits, the registry, and why real adapters stay inert |
 | [Build-and-Verify.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Build-and-Verify.md) | Build and Verify: toolchain, the CI commands, the grand-finale CLI and a first simulated run |
 | [Coordination-and-Distribution.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Coordination-and-Distribution.md) | Coordination and Distribution: simulated node agreement, partitions, and what a network deployment still needs |
 | [Cycle-Evaluation.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Cycle-Evaluation.md) | Cycle Evaluation: how evaluate(plan, log, now) decides a cycle, node by node |
+| [Derivation-Map.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Derivation-Map.md) | Derivation Map: what a reader sees, where it comes from, and what keeps it true |
 | [Ecosystem-Dependencies.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Ecosystem-Dependencies.md) | Ecosystem Dependencies: AlgoGlyph in the build, Majordomus in the development process, Prismatic not used |
 | [Evidence-and-Trust.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Evidence-and-Trust.md) | Evidence and Trust: log ingestion, statement binding, signatures, and what is refused |
+| [Features.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Features.md) | Features: what each one does, and every place that shows it |
 | [Glossary.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Glossary.md) | Glossary: the terms of the plan, the engine and the trace, with their source |
 | [Home.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Home.md) | Grand Finale technical wiki: the engine, its contracts and how to verify them |
+| [One-Plan-in-Browser-and-CLI.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/One-Plan-in-Browser-and-CLI.md) | One Plan in the Browser and on the Command Line: change it, simulate it, export it, replay it |
 | [Plan-Schema.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Plan-Schema.md) | Plan Schema: the fields of grand-finale.plan/v1, their bounds and the validator's codes |
 | [Rhai-Policy-Sandbox.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Rhai-Policy-Sandbox.md) | Rhai Policy Sandbox: where policies are called, the ctx they get, the limits, and the bounds the host enforces |
 | [Roadmap.md](https://github.com/korczis/grand-finale/blob/main/docs/wiki/Roadmap.md) | Roadmap: the milestones and issues on record, their dependencies, and what is open |

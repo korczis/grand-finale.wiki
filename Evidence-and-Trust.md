@@ -5,10 +5,9 @@ Silence alone never confirms anything, and noise never releases anything. This p
 from `crates/gf-model/src/evidence.rs`, `crates/gf-model/src/crypto.rs` and
 `crates/gf-engine/src/eval.rs`; the evaluator's own documentation points here.
 
-> **Landing note.** The evidence model and evaluator land with PR #1 (`feat/engine-simulator`).
-> The decision is [ADR 0003](https://github.com/korczis/grand-finale/blob/main/docs/adr/0003-evidence-and-confirmation.md),
-> landing with PR #2. In this release every log entry comes from the simulator
-> (`source: simulator`) and is signed with the published test keys.
+> **Source.** The decision is [ADR 0007](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0007-evidence-and-confirmation.md).
+> In this release every log entry comes from the simulator (`source: simulator`) and is signed with
+> the published test keys.
 > The reader's version: [Threat model and privacy](https://korczis.github.io/grand-finale/en/architecture/threat-model/) in Mechanisms and principles.
 
 ## Status
@@ -31,7 +30,9 @@ Document `grand-finale.evidence/v1`. Each entry is `{seq, at, source, evidence}`
   an entry whose `seq` is not its index (`evidence.rejected.bad_position`), and an entry received
   earlier than the one before it (`evidence.rejected.non_monotonic`).
 - **Duplicates count once.** An entry identical (in GF-CJ1) to an earlier one is ignored as
-  `evidence.duplicate`.
+  `evidence.duplicate`. A stand-down, an SOS and a health report are the exceptions: they are never counted,
+  so every copy is read. The earlier stand-down may have come before its cycle opened (scenario
+  `early-stand-down`), and the earlier health report before the time it speaks about was over.
 - **Append-only storage.** A stored log accepts only an extension of itself; a log that would
   rewrite a stored position is refused.
 
@@ -93,12 +94,37 @@ should require a signature channel.
 
 A window decides on evidence received in its own interval `[start, end)`. If it ends without
 enough confirmations, the engine asks how many challenged channels were reported `healthy` and
-`complete` for the **whole** window, with no gap, by `channel_health` entries received before the
-window ended. Any `degraded`, `down` or incomplete report on a channel disqualifies that channel.
+`complete` for the **whole** window, with no gap, by its `channel_health` entries. Any `degraded`,
+`down` or incomplete report on a channel disqualifies that channel.
+
+**A report vouches for no moment after it was received.** A monitor that promises a week and then
+falls silent has covered only the time before its report. So a report that covers the whole window
+can arrive only when the window has ended, and the window waits for it: it decides as soon as every
+challenged channel is accounted for (covered, or reported otherwise), and at the latest one hour
+after its end. A stand-down or a late answer in that hour still stands the cycle down
+(`cancel.stand_down`, `evidence.accepted.late_confirmation`). The decision, and every deadline that
+follows it, carries the instant it was made. An SOS received in that hour is not read: the window it
+belongs to has ended, as before.
+
+So every channel needs a monitor that reports at the end of the window, or at least every hour. One
+that reports every 6 hours leaves the last stretch unproven, and the window is `unknown`. The trace
+names each channel without a report, and the moment its reports stop.
 
 - At least `min_healthy_channels` verified: `elapsed` (`window.elapsed_healthy`), the verified
   silence an escalation may follow.
 - Fewer: `unknown` (`window.unknown_observation`), which pauses.
+
+**A late report of an outage withdraws the silence.** When a report received after the decision says
+that a counted channel was not healthy in the window, the channel stops counting
+(`evidence.accepted.late_outage`). With fewer than `min_healthy_channels` left, the cycle pauses at
+that moment (`pause.silence_withdrawn`), whether the friends are being asked, the servers are agreeing
+or the hold is running; a tie with the end of the hold goes to the pause. After the effect the report
+is only recorded (`evidence.late_outage.after_effect`). A monitor that takes its warning back restores
+nothing. A miss that a policy counts stands on its window in the same way: a report about the window of a
+missed cycle is read until a confirmation or a stand-down ends the count. While a new window is open the
+principal may still answer, so the pause comes at its end. Any other report that arrives after the
+decision changes nothing. See
+[ADR 0017](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0017-a-late-outage-report-withdraws-the-silence.md).
 
 A challenge whose channels are all reported down when it is due is `unknown`
 (`challenge.no_channel`).
@@ -130,10 +156,10 @@ rejected with its code.
 
 ## Proven by
 
-Fixture scenarios (PR #1), each with an expectation the CI checks: `timely-confirmation`,
+Fixture scenarios, each with an expectation the CI checks: `timely-confirmation`,
 `automated-activity`, `malformed-and-duplicates`, `forged-and-replayed`, `forged-attestations`,
 `conflicting-attestations`, `friend-confirms-contact`, `channel-outage`, `late-confirmation`,
-`cancel-during-hold`, `cancel-after-effect`. Tests in `semantics.rs`:
+`cancel-during-hold`, `early-stand-down`, `cancel-after-effect`. Tests in `semantics.rs`:
 `event_order_in_the_input_does_not_change_decisions`,
 `non_monotonic_and_misnumbered_entries_are_refused`, `cancellation_versus_decision_ordering`,
 and the property test `no_release_without_the_full_path` over random noise.

@@ -7,10 +7,9 @@ bounded operations and sizes, and returns a proposal the host checks against the
 **A policy proposes; the host enforces.** Any failure is the outcome `unknown`, so a policy
 cannot weaken an invariant or reach outside the evaluator.
 
-> **Landing note.** The policy host is `crates/gf-engine/src/policy.rs` and the fixture policies
-> are `fixtures/policies/*.rhai`, both landing with PR #1 (`feat/engine-simulator`). The decision
-> is [ADR 0001](https://github.com/korczis/grand-finale/blob/main/docs/adr/0001-rhai-policies-no-native-libraries.md),
-> which lands with PR #2.
+> **Source.** The policy host is `crates/gf-engine/src/policy.rs` and the fixture policies are
+> `fixtures/policies/*.rhai`. The decision is
+> [ADR 0005](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0005-rhai-policies-no-native-libraries.md).
 > The reader's version: [Rust, Rhai and WASM](https://korczis.github.io/grand-finale/en/architecture/rust-rhai-wasm/) in Mechanisms and principles.
 
 ## Status
@@ -45,7 +44,7 @@ the rule `rhai.<policy>.<function>` with the decision or the refusal.
 
 ## The sandbox
 
-From `policy.rs` and ADR 0001:
+From `policy.rs` and ADR 0005:
 
 - No host function is registered: no file system, network, shell, credentials, clock or
   randomness exist in the engine at all.
@@ -188,7 +187,7 @@ A changed policy changes the plan digest, so it is a new revision the principal 
 
 ## Tests
 
-`crates/gf-engine/tests/semantics.rs` (PR #1): `policies_only_propose_and_the_host_enforces_bounds`
+`crates/gf-engine/tests/semantics.rs`: `policies_only_propose_and_the_host_enforces_bounds`
 (an undeclared route, a grace of 9999 hours, a lowered threshold, an endless loop and a missing
 function each end as `unknown`) and `two_policies_change_behavior_without_recompiling`. The unit
 tests in `policy.rs` cover top-level statements, imports and `eval`, and the operation limit.

@@ -10,8 +10,13 @@ Fixture plans (grand-finale.plan/v1), signed with the published test keys by car
 
 | File | What it is |
 |---|---|
+| [away-for-a-while.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/away-for-a-while.plan.json) | Synthetic traveller: someone she trusts gets in touch after a missed check-in |
+| [evening-walk.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/evening-walk.plan.json) | Synthetic evening walk: a missed check-in or an SOS raises only a safety notice |
 | [family-legacy.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/family-legacy.plan.json) | Synthetic family legacy: the family archive goes to the brother alone |
 | [journalist-cautious.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/journalist-cautious.plan.json) | Synthetic journalist, cautious policy: escalate after two missed cycles |
 | [journalist.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/journalist.plan.json) | Synthetic journalist: check-in every 14 days |
+| [maintainer-founder.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/maintainer-founder.plan.json) | Synthetic maintainer: the handover runbook goes to the named successor alone |
+| [motorcycle-ride.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/motorcycle-ride.plan.json) | Synthetic motorcycle ride: lost contact or an SOS raises only a safety notice |
+| [walk-home.plan.json](https://github.com/korczis/grand-finale/blob/main/fixtures/plans/walk-home.plan.json) | Synthetic walk home: a missed check-in or an SOS raises only a safety notice |
 
 <!-- readme-index:end -->

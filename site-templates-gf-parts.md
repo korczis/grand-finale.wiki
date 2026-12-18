@@ -10,12 +10,26 @@ Tera 2 has no macros here, so each partial reads variables its caller sets just 
 
 | File | What it is |
 |---|---|
-| [cards.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/cards.html) | A grid of link cards from `items` (title, description, path, optional image, status, state). |
+| [cards.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/cards.html) | A grid of link cards from `items` (title, description, path, optional image, status, state, and for an audience its persona label, fiction mark and "this is you if" line). |
 | [crumbs.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/crumbs.html) | Visible breadcrumbs from the generated `ex.crumbs` and the page title. |
+| [facts.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/facts.html) | The technical facts of one engine run from `ex.sim`: state, scenario, digests, the moment it was evaluated at and the simulated intents. |
 | [follow.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/follow.html) | The next step after a simulation or a story: follow the project on GitHub (watch, discussions). |
-| [links.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/links.html) | A titled list of links: `ltitle`, `litems`, `lid`. |
+| [graph.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/graph.html) | The one node graph (rule project.graphs-are-responsive, component gfGraph in js/gf-graph.js). |
+| [guide.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/guide.html) | The guide pages that link to this page (xtask/src/catalog.rs backlinks): one titled list per kind, read from `ex.guide`; nothing when no entry links here. |
+| [links.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/links.html) | A titled list of links, with an optional index for atlas ids and a short note. |
+| [moments.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/moments.html) | The moments of a run this page is about (`ex.cases`, each with its `hits`), played in place by gfCases (js/gf-sim.js) and opened on the first one. |
+| [player.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/player.html) | The player of situations (component gfCases in js/gf-sim.js, which the including page opens around it): timeline, graph, narration, controls and the run in the browser, all on one step of one engine trace. |
+| [presence.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/presence.html) | Where each feature can be seen: `groups` holds lists of features, each with `presence` (a count and an address per surface); on a feature's own page it is that one feature. |
+| [proof.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/proof.html) | Check one run yourself, inside a gfSim component: the browser's engine runs the fixture and compares its digest with the build's, and the same command for the CLI (`ex.cli`). |
+| [record_table.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/record_table.html) | The engine's own record of a run, for engineers: each step with its exact time, kind, rule id and detail, as one table that never scrolls sideways. |
+| [run_player.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/run_player.html) | The player of one engine run inside a gfSim component: the run's own flowchart (never the plan's, which many runs share), the controls and the timeline of the run, all on one step. |
+| [sheet.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/sheet.html) | A story on one A4 sheet (I0193, I0194), of a scenario or of an audience: `ex.sheet`. |
 | [state.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/state.html) | A simulated end state: `sv` and its label `svl`, with a glyph so it never rests on colour. |
 | [status.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/status.html) | A status badge: `st` (the ladder of project.honest-status v2: proposed, documented, illustrated, simulated, implemented, integration-tested, verified) and its label `stl`; text and icon, never colour alone. |
-| [step.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/step.html) | One simulation step `s`: number (stable anchor #sN), offset, label, time, what is pending, who can intervene and the rule, in plain words; the engine rule id and its raw detail sit behind the "For engineers" disclosure. |
+| [tags.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/tags.html) | The page's topics (`ex.tags`, derived by xtask/src/topics.rs), each a link to its own page. |
+| [timeline.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/timeline.html) | The record of one run as one timeline (rule project.a-run-is-one-timeline): `ex.moments`, its moments in order, each with the steps it holds. |
+| [view_a4.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/view_a4.html) | The view `?view=a4`: the story on one printable sheet, with the button that prints it. |
+| [views.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/views.html) | The switch between the views of a page (`ex.views`), inside a gfViews component: tabs, and one select on a phone. |
+| [walks.html](https://github.com/korczis/grand-finale/blob/main/site/templates/gf/parts/walks.html) | Where the simulation shows this feature or connector: every scenario that names it, opened on the step that shows it, with what that run really covers (xtask/src/nav.rs: direct, explains or intended). |
 
 <!-- readme-index:end -->

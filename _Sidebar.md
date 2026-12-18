@@ -3,7 +3,11 @@
 Every effect is simulated. Product story:
 [korczis.github.io/grand-finale/en](https://korczis.github.io/grand-finale/en/)
 
+**Product**
+- [[Features]]
+
 **Build**
+- [[One Plan in Browser and CLI]]
 - [[Build and Verify]]
 - [[Testing and Reproduction]]
 
@@ -17,6 +21,7 @@ Every effect is simulated. Product story:
 
 **Interfaces**
 - [[WASM and Browser Editor]]
+- [[API and Tools]]
 - [[Adapter Authoring]]
 
 **Security**
@@ -40,16 +45,17 @@ Every effect is simulated. Product story:
   - [gf-model](crates-gf-model)
   - [gf-wasm](crates-gf-wasm)
 - [docs](docs)
-  - [Architecture decision records](docs-adr)
   - [Rychlý start (česky)](docs-cs)
   - [wiki](docs-wiki)
 - [fixtures](fixtures)
   - [plans](fixtures-plans)
   - [policies](fixtures-policies)
+  - [safety](fixtures-safety)
   - [scenarios](fixtures-scenarios)
 - [formal](formal)
   - [GrandFinale](formal-GrandFinale)
 - [registry](registry)
+  - [catalog](registry-catalog)
   - [connectors](registry-connectors)
 - [scripts](scripts)
   - [vendor](scripts-vendor)

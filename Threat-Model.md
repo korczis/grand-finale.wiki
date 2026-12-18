@@ -5,8 +5,8 @@ the trace and the fixture or test that proves it, then the limits nothing in the
 **Nothing here is deployed:** every carrier is simulated, every document is synthetic, and the
 defences below are proven in simulation and tests only.
 
-> **Landing note.** Facts come from `crates/gf-model`, `crates/gf-engine` and the fixtures
-> (PR #1, `feat/engine-simulator`) and from ADRs 0003 to 0005 under `docs/adr/` (PR #2).
+> **Source.** `crates/gf-model`, `crates/gf-engine`, the fixtures, and ADRs 0007 to 0009 under
+> `.ai/repo/adrs/`.
 > The reader's version: [Threat model and privacy](https://korczis.github.io/grand-finale/en/architecture/threat-model/) in Mechanisms and principles.
 
 ## Status
@@ -37,6 +37,8 @@ defences below are proven in simulation and tests only.
 | Forged or unregistered attestations | Friends are registered keys; each statement is bound to plan digest and cycle | `evidence.rejected.not_registered_friend`, `.signature_mismatch` | `forged-attestations` |
 | A friend who changes their answer | Counted as an abstention and flagged; the quorum becomes unknown | `attestation.conflicting`, `quorum.conflict` | `conflicting-attestations` |
 | A provider outage that looks like silence | Silence counts only on channels verified healthy and complete for the whole window | `window.unknown_observation` | `channel-outage` |
+| A monitor that promises the whole window and then dies | A health report counts only up to the moment it was received; the window waits one hour for a true one, then it is unknown | `window.unknown_observation` | `a_report_vouches_for_no_moment_after_it_was_received` |
+| An outage in the window that is reported only later | The channel stops counting; with too few left the cycle pauses at any moment before the effect | `pause.silence_withdrawn` | `contact-outage` / `outage-said-late` |
 | A sender lying about time | The host assigns receive time and position; non-monotonic entries are refused | `evidence.rejected.non_monotonic` | `non_monotonic_and_misnumbered_entries_are_refused` |
 | Malformed input | Recorded, never interpreted | `evidence.rejected.malformed` | `malformed-and-duplicates` |
 | A partitioned or stale coordinator | Acknowledgments bind the evidence position; a mismatch fails the round | `coordination.disagreement` | `partition-recovery` |
@@ -50,7 +52,7 @@ defences below are proven in simulation and tests only.
 
 - **The operator.** Every quorum and agreement check runs inside software an operator runs. An
   operator who holds plaintext and a credential that can publish can skip them; today the logical
-  quorum is advisory against the operator (ADR 0005). The proposed answer, threshold custody, is
+  quorum is advisory against the operator (ADR 0009). The proposed answer, threshold custody, is
   not built.
 - **Code channels do not authenticate.** On e-mail and SMS the confirmation code is derived from
   the challenge statement the challenge delivers. It distinguishes a deliberate reply from a
@@ -64,12 +66,12 @@ defences below are proven in simulation and tests only.
   coerced (rule `project.publication-safety`).
 - **Byzantine coordinators** are bounded only by a threshold above half; the validator warns at
   half or less.
-- **Key custody and rotation** of friends and nodes are open (ADR 0004).
+- **Key custody and rotation** of friends and nodes are open (ADR 0008).
 
 ## Privacy
 
 - **Metadata leaks even when content is encrypted.** Challenge timing, escalation and public
-  coordination reveal patterns (ADR 0004). A chain carrier makes response timing public (the
+  coordination reveal patterns (ADR 0008). A chain carrier makes response timing public (the
   inert adapter `channel.chain` says so).
 - **Publication can endanger third parties.** A plan that names sources, witnesses or
   colleagues can harm them when released. Confidentiality is the default, and disclosure is never
@@ -83,7 +85,7 @@ defences below are proven in simulation and tests only.
 
 ## Never claimed
 
-From ADR 0005 and rule `project.honest-status`: Grand Finale does not claim anonymity, censorship
+From ADR 0009 and rule `project.honest-status`: Grand Finale does not claim anonymity, censorship
 resistance or security of any deployment. It makes no claim of an audit, a certification, a
 supported provider, a production execution or compliance. It is not a legal will and transfers no
 legal ownership.

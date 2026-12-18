@@ -5,22 +5,22 @@ runs the same validator, simulator and evaluator as the CLI. The site's plan edi
 component over it: it edits node fields, validates, re-signs with the test key, saves, exports,
 imports and simulates. All decisions come from the module.
 
-> **Landing note.** `crates/gf-wasm` lands with PR #1 (`feat/engine-simulator`); the editor
-> (`site/static/js/gf-sim.js`, template `site/templates/gf/simulate.html`) and its Playwright
-> tests land with PR #2 (`feat/bilingual-site`), which contains PR #1. On the site the editor is
-> the `#editor` section of <https://korczis.github.io/grand-finale/en/simulate/>. The reader's
-> version of the engine boundary: [Rust, Rhai and WASM](https://korczis.github.io/grand-finale/en/architecture/rust-rhai-wasm/)
+> **Source.** `crates/gf-wasm`; the editor is `site/static/js/gf-sim.js` with the template
+> `site/templates/gf/simulate.html`. On the site it is the `#editor` section of
+> <https://korczis.github.io/grand-finale/en/simulate/>. The reader's version of the engine boundary:
+> [Rust, Rhai and WASM](https://korczis.github.io/grand-finale/en/architecture/rust-rhai-wasm/)
 > in Mechanisms and principles.
 
 ## Status
 
 | Part | Status |
 |---|---|
-| `gf_call` ABI v1 (`version`, `validate`, `sign_test`, `simulate`, `registry`, `test_public_key`) | implemented (PR #1) |
-| Field editing, validation report, re-sign with the test key, save, reload, export, import | implemented (PR #2) |
+| `gf_call` ABI v1 (`version`, `validate`, `sign_test`, `simulate`, `registry`, `test_public_key`) | implemented |
+| Field editing, validation report, re-sign with the test key, save, reload, export, import | implemented |
 | Simulating the edited plan with a fixture scenario | simulated |
 | Drawing the graph, adding or removing nodes and edges in the browser | proposed |
-| Signing with a real key in the browser | proposed (no real key handling exists) |
+| Running one path with Ed25519 keys the browser makes (`/simulate/own-keys/`) | implemented (I0097); the release stays simulated |
+| Signing an edited plan with a key its owner keeps | proposed |
 
 ## The gf-wasm interface
 
@@ -34,8 +34,16 @@ imports and simulates. All decisions come from the module.
 | `{"op": "validate", "plan": {...}}` | the validator's report |
 | `{"op": "sign_test", "plan": {...}}` | the plan signed with the principal's test key |
 | `{"op": "simulate", "plan": {...}, "scenario": {...}, "until"?: "20d"}` | the simulation result |
+| `{"op": "project", "plan": {...}, "words": {...}}` | the plan as the graph the editor draws, `grand-finale.graph/v1` |
+| `{"op": "describe", "plan": {...}, "words": {...}}` | the plan in plain sentences, `grand-finale.plan-in-words/v1` |
+| `{"op": "safety_simulate", "session": {...}, "scenario": {...}}` | one case of a safety session replayed: `trace`, `trace_digest`, `failures`, the same JSON as `grand-finale safety simulate --json` |
+| `{"op": "evaluate", "plan": {...}, "log": [...], "now": "..."}` | the trace of a plan over an evidence log, as `grand-finale evaluate` gives it |
+| `{"op": "statement", "plan": {...}, "evidence"?: {...}}` | who signs this evidence (or, without it, the plan) and the exact text to sign |
 | `{"op": "registry"}` | the adapter registry |
 | `{"op": "test_public_key", "verifier": "id"}` | a verifier's test public key |
+
+`words` are the site's strings for one language (`site/static/gen/words.<lang>.json`, generated from
+`registry/site.toml`); a missing one is an error that names its key.
 
 Every answer is `{"ok": true, "result": ...}` or `{"ok": false, "error": "..."}`. The same
 dispatch runs natively in tests, so the browser and the command line share one evaluator.
@@ -44,6 +52,31 @@ The build is `cargo build -p gf-wasm --profile wasm --target wasm32-unknown-unkn
 The `wasm` profile sets every key explicitly (`opt-level = "s"`, LTO, one codegen unit,
 `panic = "abort"`, stripped), so a machine-wide release profile cannot change what the browser
 loads. The engine version the module reports is the workspace version.
+
+## The plan in plain sentences
+
+Above its Simulate button the editor says what the plan will do: when the challenge comes, what
+counts as an answer, who can step in and when, what an outage does, and what may be handed over.
+`gf_model::describe` composes each sentence from the typed plan and its connections, never from a
+template's text, so an edit changes the sentence it is about and the page marks it. Each sentence
+links to its step. A plan with mistakes is described as it stands, under a note that it cannot run
+and without the promise that uncertainty never leads to a handover; a plan the engine cannot read
+has no description. `grand-finale describe <plan.json> --lang cs|en` prints the same sentences, and
+`tests/e2e/words.spec.mjs` compares the two on every template, before and after an edit.
+
+## Keys made in the browser
+
+The page `/simulate/own-keys/` (component `gfKeys` in `site/static/js/gf-keys.js`) runs the
+maintainer's plan with one Ed25519 key pair per verifier, made by WebCrypto:
+
+1. The component asks `statement` what is to be signed and by whom, and signs that text.
+2. It appends the signed evidence to a log and calls `evaluate`, which verifies every signature
+   and decides. The component itself decides nothing: what it offers next is read from the trace.
+3. The plan and the log can be downloaded; `grand-finale evaluate` reaches the same trace digest.
+
+The private keys are created as not extractable, no operation takes or returns one, and they go
+with the page. The virtual time and the health of the channels are given inputs, marked so on the
+page. Nothing is sent, and the release is simulated.
 
 ## The editor component
 
@@ -66,8 +99,17 @@ flowchart LR
 - **Starts from the reference plan.** The site serves the `journalist` fixture plan; a copy you
   saved earlier wins if one exists in `localStorage` under the key `grand-finale.editor.plan/v1`.
 - **Edits node fields.** For each node the editor lists the fields that hold a string, a number
-  or a list of strings, and lets you change them; a list is typed comma-separated. It does not
-  add or remove nodes or edges: edit the exported JSON and import it to change the graph.
+  or a list of strings, and lets you change them; a list is typed comma-separated. A field that
+  names another step (a window's `challenge`, a quorum's `attestation`) is a choice of steps.
+- **Adds and removes steps.** A new step is a copy of one the plan has, with its settings and the
+  steps after it. A removed step takes its connections along. **Undo** and **Redo** bring back
+  the exact revision, with its digest and its signature.
+- **Draws connections in the graph.** A line from an outcome's dot to a step, or the outcome's
+  button at the chosen step and then the step it leads to, sends `gf:wire`; `connect()` changes the
+  plan and the validator judges it. Which steps may follow is the editor's one rule
+  (`followers()`), and the graph dims the rest. A refusal the connection brought, such as
+  `unsafe_path`, is marked at that connection as well as at the effect. Moving or zooming the
+  drawing changes nothing in the plan, so the signature stays.
 - **Validates after every edit.** The report comes from the engine's `validate` operation:
   errors as `code: message` and the authorization state (`valid`, `missing` or
   `invalid: <reason>`).
@@ -106,7 +148,7 @@ nothing. The runtime decides.
 
 ## Tests
 
-`tests/e2e/editor.spec.mjs` (PR #2) drives the editor in a real browser: save, reload, edit
+`tests/e2e/editor.spec.mjs` drives the editor in a real browser: save, reload, edit
 (the signature goes stale), re-sign, simulate, list fields, export, import, invalid input, a
 plan id that does not match the scenario, and the engine failing to load (HTTP 500).
 

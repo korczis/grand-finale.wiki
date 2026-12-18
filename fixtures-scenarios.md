@@ -16,15 +16,20 @@ Simulator scenarios (grand-finale.scenario/v1): each one plays a situation and s
 | [cautious-policy.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/cautious-policy.scenario.json) | Same silence, cautious policy |
 | [channel-outage.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/channel-outage.scenario.json) | Channel outage: unknown, not silence |
 | [conflicting-attestations.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/conflicting-attestations.scenario.json) | Conflicting attestations |
+| [early-stand-down.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/early-stand-down.scenario.json) | A stand-down sent early and again during the hold |
+| [evening-walk-missed.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/evening-walk-missed.scenario.json) | A missed check-in on an evening walk raises one safety notice |
 | [family-archive-handover.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/family-archive-handover.scenario.json) | A family archive reaches the brother after verified silence |
 | [forged-and-replayed.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/forged-and-replayed.scenario.json) | Forged and replayed responses |
 | [forged-attestations.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/forged-attestations.scenario.json) | Forged attestations |
 | [friend-confirms-contact.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/friend-confirms-contact.scenario.json) | A friend confirms contact |
+| [friends-disagree.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/friends-disagree.scenario.json) | Friends disagree |
 | [late-confirmation.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/late-confirmation.scenario.json) | A late confirmation stands the cycle down |
+| [maintainer-handover.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/maintainer-handover.scenario.json) | A handover runbook reaches the named successor after verified silence |
 | [malformed-and-duplicates.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/malformed-and-duplicates.scenario.json) | Malformed input and duplicates |
 | [no-agreement.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/no-agreement.scenario.json) | Coordinators never reach agreement |
 | [partition-recovery.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/partition-recovery.scenario.json) | Divided network, then recovery |
 | [silent-release.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/silent-release.scenario.json) | Verified silence leads to a simulated release |
 | [timely-confirmation.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/timely-confirmation.scenario.json) | Timely deliberate confirmation |
+| [trusted-person-reaches.scenario.json](https://github.com/korczis/grand-finale/blob/main/fixtures/scenarios/trusted-person-reaches.scenario.json) | A trusted person gets in touch |
 
 <!-- readme-index:end -->

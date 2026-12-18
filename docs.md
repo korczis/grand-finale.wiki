@@ -8,7 +8,6 @@
 
 | Folder | What it holds |
 |---|---|
-| [adr/](docs-adr) | The ADRs of Grand Finale: one decision per file, numbered, with status, context, decision, consequences and evidence. |
 | [cs/](docs-cs) | Rychlý start v češtině: co Grand Finale je, v jakém je stavu, jak sestavit web, udržet rozcestníky a spustit simulaci jádra. |
 | [wiki/](docs-wiki) | The source of the GitHub wiki: one Markdown file per wiki page, published by scripts/wiki-sync.sh. |
 

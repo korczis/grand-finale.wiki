@@ -5,10 +5,9 @@ An effect is the last step of a long path, and every step can stop it. This page
 restart and how a paused plan resumes. **Every effect is simulated:** a release writes a synthetic
 document's id and its recipients to a local outbox, and nothing leaves the process.
 
-> **Landing note.** Written from `crates/gf-engine/src/eval.rs` and
-> `crates/gf-engine/src/adapters.rs` (PR #1, `feat/engine-simulator`). Threshold custody is
-> [ADR 0005](https://github.com/korczis/grand-finale/blob/main/docs/adr/0005-threshold-custody.md),
-> status proposed, landing with PR #2.
+> **Source.** `crates/gf-engine/src/eval.rs` and `crates/gf-engine/src/adapters.rs`. Threshold
+> custody is [ADR 0009](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0009-threshold-custody.md),
+> status proposed.
 > The reader's version: [Distributed coordination](https://korczis.github.io/grand-finale/en/architecture/distributed-coordination/) in Mechanisms and principles.
 
 ## Status
@@ -32,6 +31,8 @@ flowchart TB
   N -- yes --> RD
   N -- no --> P[coordination.pause]
   H -- stand-down at or before the end --> SD[cancel.stand_down: nothing released]
+  RD -- outage in the window reported --> PW[pause.silence_withdrawn: nothing released]
+  H -- outage in the window reported --> PW
   H -- hold passes --> FX[effect.simulated_release: outbox]
   FX -. stand-down later .-> LATE[cancel.after_effect: recorded, undoes nothing]
 ```
@@ -46,9 +47,14 @@ flowchart TB
 4. **Stand-down.** A signed `cancel` for this cycle, or a valid late reply to this cycle's
    challenge, received at or before the end of the hold wins; a tie goes to the stand-down. The
    cycle closes as cancelled and the miss counter resets.
-5. **Effect.** The intent `simulated_release` or `simulated_notify` is recorded with the reason
+5. **The silence still holds.** A report received by then that a counted channel was down in the window
+   takes the channel away; with too few left the cycle pauses (`pause.silence_withdrawn`).
+6. **Effect.** The intent `simulated_release` or `simulated_notify` is recorded with the reason
    "window elapsed healthy, friends' quorum met, coordinators agreed, hold passed without
-   stand-down". The trace status becomes `effected`: the plan ends.
+   stand-down". The trace status becomes `effected`: the plan ends. The intent carries the end of the
+   hold as its time, and an evaluation gives it only from the next second on: the last second still
+   takes a stand-down. Until then `next_deadline` names that next second, so a host that wakes at it
+   has its answer, and nothing received later takes the effect back.
 
 ## Each effect has its own conditions
 
@@ -89,13 +95,13 @@ A pause (declared, implicit on `unknown`, a failed coordination or an unauthoriz
 stops the plan. It resumes only through a new revision that the principal authorizes, with
 `revision` incremented and `parent_digest` naming the digest it replaces. Riskier changes (a
 shorter window, a lower threshold, an added action or friend, a changed script) are to require a
-cooling-off period, a second channel and notice; that is proposed in ADR 0002. Today any content
+cooling-off period, a second channel and notice; that is proposed in ADR 0006. Today any content
 change invalidates the signature until the principal signs again.
 
 ## Threshold custody (proposed)
 
 A logical quorum inside software does not bind an operator who holds plaintext and a credential
-that can publish it. ADR 0005 proposes per-recipient encryption on the principal's device, a
+that can publish it. ADR 0009 proposes per-recipient encryption on the principal's device, a
 content key split k-of-n among friends or independent nodes and released only on a signature
 over `(plan_digest, cycle, action_id, effect_id)`, and no operator holding a publishing
 credential. Coercion of k share holders could still release early, and recovery when shares are
@@ -106,7 +112,7 @@ lost needs a documented procedure before any real release exists.
 Scenarios `silent-release`, `cancel-during-hold`, `cancel-after-effect`, `partition-recovery`,
 `no-agreement`; tests `restart_replays_the_log_and_runs_each_effect_once`,
 `runtime_invariant_r1_holds_even_if_validation_is_bypassed`,
-`cancellation_versus_decision_ordering` (PR #1).
+`cancellation_versus_decision_ordering`.
 
 ## Related
 

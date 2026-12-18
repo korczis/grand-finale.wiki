@@ -12,6 +12,7 @@ Synthetic inputs the tests, the simulator and the site share: plans, Rhai polici
 |---|---|
 | [plans/](fixtures-plans) | Fixture plans (grand-finale.plan/v1), signed with the published test keys by cargo xtask gen. |
 | [policies/](fixtures-policies) | Rhai policy modules that cargo xtask gen embeds into the fixture plans. |
+| [safety/](fixtures-safety) | Safety Session fixtures (ADR 0015): signed synthetic sessions, their scenarios and the recorded traces CI replays. |
 | [scenarios/](fixtures-scenarios) | Simulator scenarios (grand-finale.scenario/v1): each one plays a situation and states the outcome it expects. |
 
 <!-- readme-index:end -->

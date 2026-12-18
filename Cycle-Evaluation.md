@@ -6,9 +6,9 @@ the log, then replays every cycle from the schedule's `first` instant up to `now
 plan's graph node by node. A plan is the graph of **one cycle**; the schedule repeats it. A
 missed check-in leads to escalation, never to a conclusion about the person.
 
-> **Landing note.** Written from `crates/gf-engine/src/eval.rs` and `crates/gf-model/src/time.rs`,
-> which land with PR #1 (`feat/engine-simulator`). Time in the engine is virtual: it never reads
-> a wall clock. Every instant comes from the plan, the evidence log or the caller's `now`.
+> **Source.** `crates/gf-engine/src/eval.rs` and `crates/gf-model/src/time.rs`. Time in the engine
+> is virtual: it never reads a wall clock. Every instant comes from the plan, the evidence log or
+> the caller's `now`.
 > The reader's version: [What you declare, what is inferred and what the runtime enforces](https://korczis.github.io/grand-finale/en/architecture/plan-model/) in Mechanisms and principles.
 
 ## The evaluation loop
@@ -54,11 +54,11 @@ sequenceDiagram
   participant M as Channel monitors (simulated)
   participant F as Friends (simulated)
   E->>P: challenge (cycle k, fresh nonce) on each channel
-  M-->>E: channel_health reports for the window
   alt deliberate reply inside the window
     P-->>E: response
     E->>E: window: confirmed, cycle closes confirmed
   else window ends, channels verified healthy
+    M-->>E: channel_health reports on the whole window
     E->>E: window: elapsed, then the branch policy
     E->>F: escalation request until the grace ends
     F-->>E: signed attestations
@@ -86,13 +86,20 @@ The `challenge` node issues a fresh challenge on its channels and records the in
 | `unknown` | no confirmation, and fewer channels verified | `window.unknown_observation` |
 
 While the window is open and `now` is before its end, the trace status is `awaiting` with the
-window's end as the next deadline. What counts as a response and as verified health is on
+window's end as the next deadline. A window that ended without a confirmation waits for the channel
+monitors' reports, at the latest one hour after its end; the next deadline is then that hour. If the
+next slot passes meanwhile, the next cycle opens at the first slot that is not before the close, as
+above. With a window as long as the period that can skip every second cycle, and the principal is then
+asked half as often; the validator warns (`window_fills_the_period`). After `elapsed`, a report of an
+outage in that window can still pause the cycle until the effect (`pause.silence_withdrawn`). What counts as a response and as verified health is on
 [[Evidence and Trust]].
 
 ## The miss counter
 
 `complete` closes a cycle as `confirmed` or `missed`. `confirmed` resets the count of consecutive
-missed cycles, `missed` increments it, and a stand-down resets it. A `branch` policy reads the
+missed cycles, `missed` increments it, and a stand-down resets it. The windows of the counted cycles are
+kept with the count: when a later report shows that one of them was an outage, the plan pauses
+(`pause.silence_withdrawn`) once the current window ends without an answer. A `branch` policy reads the
 count as `ctx.missed_cycles`; that is how the cautious fixture policy waits for a second miss
 before escalating.
 
@@ -144,8 +151,7 @@ quorum of 2 of 3, and a release behind 2 of 3 coordinators, a 1-day acknowledgme
 
 `timely-confirmation`, `friend-confirms-contact`, `late-confirmation`, `channel-outage`,
 `cautious-policy`, `automated-activity`. Run them with `grand-finale simulate`
-([[Build and Verify]]) or in the browser at <https://korczis.github.io/grand-finale/en/simulate/>
-(PR #2).
+([[Build and Verify]]) or in the browser at <https://korczis.github.io/grand-finale/en/simulate/>.
 
 ## Related
 

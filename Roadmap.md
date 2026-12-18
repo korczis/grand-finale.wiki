@@ -58,21 +58,17 @@ An arrow points from an issue to the one that depends on it.
 
 ## Work in flight
 
-| Change | Delivers toward | State |
-|---|---|---|
-| PR #1 `feat/engine-simulator`: deterministic engine, simulator, CLI, WASM build, Rust CI | M001 (the engine both sides run) | open pull request |
-| PR #2 `feat/bilingual-site`: bilingual site derived from the registry and the engine, the editor, browser tests | M001 (editor, browser simulation), M002 (registry, routes) | open pull request; contains PR #1 |
-
-Neither has landed on `main`; the landing order is PR #1, then PR #2. An issue is done only when
-its change is on `main`, served on production and checked in a real browser there.
+Open changes are the [open pull requests](https://github.com/korczis/grand-finale/pulls) of the
+repository; this page does not repeat them. An issue is done only when its change is on `main`,
+served on production and checked in a real browser there.
 
 ## Designed, not yet on the plan
 
 These are named in decision records as future work and have no issue yet: reauthorization rules
-for riskier plan changes (ADR 0002), the network agreement protocol, distributed time, witness
-storage, and key custody and rotation (ADR 0004), threshold custody of release material
-(ADR 0005), a versioned extension boundary for adapters (ADR 0001), modules as folders
-(`.ai` ADR 0001), a generated JSON Schema for the plan, and real carriers (each inert adapter
+for riskier plan changes (ADR 0006), the network agreement protocol, distributed time, witness
+storage, and key custody and rotation (ADR 0008), threshold custody of release material
+(ADR 0009), a versioned extension boundary for adapters (ADR 0005), modules as folders
+(ADR 0001), a generated JSON Schema for the plan, and real carriers (each inert adapter
 names what it lacks; see [[Adapter Authoring]]).
 
 ## Related

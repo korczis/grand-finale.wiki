@@ -11,6 +11,7 @@ Grand Finale contracts: versioned plan, evidence and decision types, canonical J
 | Folder | What it holds |
 |---|---|
 | [src/](crates-gf-model-src) | Grand Finale contracts. |
+| [tests/](crates-gf-model-tests) | Integration tests of gf-model: the validator's simulation-only guards (I0057), each refusing one mutation of the reference plan, and the Safety Sessions contracts, one file per slice. |
 
 | File | What it is |
 |---|---|
