@@ -10,13 +10,12 @@ Tera templates of the site: the shell, the landing, one section page per folder 
 
 | Folder | What it holds |
 |---|---|
+| [gf/](site-templates-gf) | Templates of the bilingual product pages: home, audiences, use cases, features, rules, simulations, architecture and FAQ. |
 | [partials/](site-templates-partials) | Template partials: navbar, sidebar folder tree, page header, folder cards and the sitemap footer. |
 
 | File | What it is |
 |---|---|
-| [404.html](https://github.com/korczis/grand-finale/blob/main/site/templates/404.html) | Not found: the shell, a message and the way back. |
-| [base.html](https://github.com/korczis/grand-finale/blob/main/site/templates/base.html) | Shell of every page: Flowbite 4 marketing navbar, a docs layout (folder tree, article, table of contents) and the sitemap footer. |
-| [index.html](https://github.com/korczis/grand-finale/blob/main/site/templates/index.html) | Landing: the root README.md, with a hero, derived counts and the repository map. |
-| [section.html](https://github.com/korczis/grand-finale/blob/main/site/templates/section.html) | One page per folder: its README.md, a breadcrumb, the subfolders as cards and the source link. |
+| [404.html](https://github.com/korczis/grand-finale/blob/main/site/templates/404.html) | Not found, in both languages, with the way back to each home and section. |
+| [base.html](https://github.com/korczis/grand-finale/blob/main/site/templates/base.html) | Shell of every page in both languages: the Flowbite Pro application shell (a fixed top bar, a sidebar that is a drawer on phones and persistent from lg, the content beside it). |
 
 <!-- readme-index:end -->

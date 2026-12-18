@@ -10,10 +10,8 @@ Template partials: navbar, sidebar folder tree, page header, folder cards and th
 
 | File | What it is |
 |---|---|
-| [folders.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/folders.html) | The subfolders of a section as cards, derived from the section tree. |
-| [footer.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/footer.html) | Flowbite sitemap footer (adapted): folders, project links, the build that served the page. |
-| [header.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/header.html) | Page header: the README's title and description, and where its source lives. |
-| [navbar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/navbar.html) | Flowbite marketing navbar (adapted): fixed, collapses under md, 44 px targets, search, theme toggle. |
-| [tree.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/tree.html) | The folder tree of the sidebar, derived from the section tree (one section per README.md); a branch opens along the current page's path, five levels deep. |
+| [footer.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/footer.html) | Flowbite sitemap footer (adapted): the sections and audiences of the page's language, the engineers' door (engineers_keys, source, wiki, decisions) and the build that served the page. |
+| [navbar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/navbar.html) | Flowbite Pro application shell: the top bar. |
+| [sidebar.html](https://github.com/korczis/grand-finale/blob/main/site/templates/partials/sidebar.html) | Flowbite Pro application shell: the sidebar. |
 
 <!-- readme-index:end -->

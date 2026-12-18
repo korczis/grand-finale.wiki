@@ -18,5 +18,7 @@ Repository scripts: the README signpost generator, the site build and vendored t
 | [readme-index.mjs](https://github.com/korczis/grand-finale/blob/main/scripts/readme-index.mjs) | readme-index: every folder of the repository carries a README.md that is the signpost to its subfolders and files, with Zola-compatible front matter, kept current by this script. |
 | [site-build.mjs](https://github.com/korczis/grand-finale/blob/main/scripts/site-build.mjs) | The one build of the site, run by CI (.github/workflows/pages.yml) and by hand alike, so the tested build is the deployed build. |
 | [terminal-session.json](https://github.com/korczis/grand-finale/blob/main/scripts/terminal-session.json) | The terminal session the README's animated SVG and the landing's live terminal both play: real commands with their real closing lines (counts omitted so the recording stays true as the repository grows). |
+| [wiki-sync.sh](https://github.com/korczis/grand-finale/blob/main/scripts/wiki-sync.sh) | Publish docs/wiki and the README tree's folder pages to the GitHub wiki: show each page's diff, apply only that diff, gate drift. |
+| [wiki-sync.test.sh](https://github.com/korczis/grand-finale/blob/main/scripts/wiki-sync.test.sh) | Self-test of scripts/wiki-sync.sh and of `readme-index.mjs --wiki`, hermetic: a seeded local bare repository stands in for the GitHub wiki, so nothing is cloned or pushed over the network. |
 
 <!-- readme-index:end -->
