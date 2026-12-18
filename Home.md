@@ -1,256 +1,98 @@
-> Generated from [`README.md`](https://github.com/korczis/grand-finale/blob/main/README.md) by `scripts/readme-index.mjs --wiki`; edit the README, not this page.
+# Grand Finale technical wiki: the engine, its contracts and how to verify them
 
-<!-- site:skip -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/banner-dark.svg">
-    <img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/banner-light.svg" alt="Grand Finale. Your decisions. Even when you can't make them. A heartbeat of confirmations falls silent, friends attest, a quorum agrees." width="100%">
-  </picture>
-</p>
+Grand Finale runs actions that a person authorized in advance, after contact with that person is
+lost. Loss of contact is a workflow condition and never a declaration of death. Every effect in
+this release is simulated. The product story, the use cases and the interactive simulations are
+on the site: <https://korczis.github.io/grand-finale/en/>. This wiki is the technical home: how
+the engine decides, what it accepts as evidence, where the policy boundary is, and how to build
+and verify all of it from source.
 
-<p align="center">
-  <a href="https://korczis.github.io/grand-finale/"><img src="https://img.shields.io/badge/site-korczis.github.io%2Fgrand--finale-1d4ed8" alt="Site"></a>
-  <a href="https://github.com/korczis/grand-finale/actions/workflows/pages.yml"><img src="https://github.com/korczis/grand-finale/actions/workflows/pages.yml/badge.svg" alt="Pages workflow"></a>
-  <a href="https://github.com/korczis/grand-finale/wiki"><img src="https://img.shields.io/badge/wiki-generated%20from%20the%20README%20tree-0b1020" alt="Wiki"></a>
-  <img src="https://img.shields.io/badge/licence-MIT-047857" alt="MIT licence">
-  <img src="https://img.shields.io/badge/supervised%20by-Majordomus-5b8cff" alt="Supervised by Majordomus">
-</p>
+> **Landing note.** The engine (`crates/`, `fixtures/`, the CLI, Rust CI) lands with PR #1
+> (`feat/engine-simulator`). The site, the browser editor, the Playwright suite and
+> `docs/adr/0001` to `0006` land with PR #2 (`feat/bilingual-site`). Until they merge, links to
+> those paths on `main` answer 404. The reader's version of the mechanisms is
+> [Mechanisms and principles](https://korczis.github.io/grand-finale/en/architecture/).
 
-# Grand Finale
-<!-- /site:skip -->
+## Technical map
 
-**Your decisions. Even when you can't make them.** Some things are too important to leave
-unfinished.
+| Area | Source | Page |
+|---|---|---|
+| Plan model: `grand-finale.plan/v1`, GF-CJ1 digest, validator, S1 | `crates/gf-model` | [[Plan Schema]] |
+| Evaluator: `evaluate(plan, log, now) -> Trace`, cycles, windows, escalation, quorum | `crates/gf-engine/src/eval.rs` | [[Cycle Evaluation]] |
+| Evidence: log ingestion, statements, Ed25519, rejection codes | `gf-model/src/evidence.rs`, `crypto.rs`, `eval.rs` | [[Evidence and Trust]] |
+| Policy sandbox: the Rhai host, `ctx`, limits, bounds | `crates/gf-engine/src/policy.rs` | [[Rhai Policy Sandbox]] |
+| Actions: R1, node agreement, hold, stand-down, effect ids, replay recovery | `eval.rs`, `adapters.rs` | [[Actions and Recovery]] |
+| Coordination rounds, partitions, what distribution still needs | `eval.rs`, `sim.rs` | [[Coordination and Distribution]] |
+| Simulator and WASM: `grand-finale.scenario/v1`, `gf_call` ABI, the browser editor | `sim.rs`, `crates/gf-wasm`, `site/static/js/gf-sim.js` | [[WASM and Browser Editor]] |
+| Adapter traits and registry | `crates/gf-engine/src/adapters.rs` | [[Adapter Authoring]] |
+| CLI: `grand-finale validate, digest, sign, simulate, evaluate, check` | `crates/gf-cli` | [[Build and Verify]] |
+| Threats, mitigations, limits, with the rule id and test for each | all of the above | [[Threat Model]] |
+| Tests, fixture scenarios, CI, reproducing a trace digest | `crates/gf-engine/tests`, `fixtures/`, `.github/workflows/ci.yml` | [[Testing and Reproduction]] |
+| Decision records | `docs/adr/`, `.ai/repo/adrs/` | [[ADR Index]] |
+| AlgoGlyph, Majordomus, Prismatic | `Cargo.toml`, `.ai/`, `.githooks/` | [[Ecosystem Dependencies]] |
+| Milestones and issues on record | `.ai/repo/project/` | [[Roadmap]] |
+| Terms | | [[Glossary]] |
+| Repository tree, one page per folder | `README.md` in every folder | sidebar, "Repository tree" |
 
-Grand Finale is a programmable safeguard for continuity, safety and digital legacy. A person
-decides in advance what should happen if they can no longer decide, communicate or protect their
-interests, and the decision is enforced only under the conditions they set. That person need not
-have died. They may be missing, detained, in hospital, isolated, under pressure or simply out of
-reach. So the first rule is that **a missed confirmation is not a death certificate**: silence on a
-channel that is not proven healthy is `unknown`, and unknown pauses.
-
-A **principal** declares a plan:
-
-- **when** it checks: how often they confirm that they are well, and how long each window lasts;
-- **who** is asked when they fall silent: family, friends, a lawyer, an editor;
-- **how** it is verified: signed replies, signed attestations, independent evidence;
-- **what** happens: messages, handing over data, delegating access, publishing, starting another
-  workflow;
-- **under which conditions**: each effect has its own policy, authorization and limits.
-
-A pure, deterministic engine evaluates the plan against an append-only log of signed evidence. It
-produces a trace of what it *would* do, and it executes nothing.
-
-> [!IMPORTANT]
-> This release is a scaffold that runs **only simulated carriers**. Every channel is
-> `simulated`, every document is synthetic, and every real adapter is registered as inert:
-> it declares what it would need and refuses to be constructed.
-
-Site: <https://korczis.github.io/grand-finale/> · Wiki: <https://github.com/korczis/grand-finale/wiki>
-
-## Who it is for
-
-These are not marketing personas. Each one is a different configuration of the same engine.
-
-| Who | What their plan protects |
-|---|---|
-| **Families and digital legacy** | Memories, photos, letters, documents and practical instructions, each for its own recipients and conditions of release. |
-| **Founders, developers and infrastructure owners** | Who takes over servers, repositories, domains and recovery. The plan prepares the handover and performs only the operations it is actually authorized to perform. |
-| **Investigative journalists** | If contact is lost, a trusted editor or lawyer is alerted and can take over prepared material. Sources stay protected, and publishing is never the automatic first step. |
-| **Whistleblowers and witnesses at risk** | Encrypted evidence is prepared for named recipients and released to a lawyer or a newsroom only under specific verified conditions. Public release can require stricter independent confirmation. |
-| **Activists and humanitarian workers** | A loss of contact starts a rescue or communication protocol, without revealing a location, contacts or anything else that could endanger them or others. |
-
-## What a plan can do
-
-Every effect below is **simulated** in this release. A real adapter will promise only what the
-service behind it allows: a repository transfer, for example, follows the forge's own rules on
-rights, acceptance and successors.
-
-| Area | Example effects |
-|---|---|
-| Communication | Email, SMS, private messages, alerting trusted people |
-| Memories | Handing over photos, videos, voice recordings, personal letters |
-| Documents | Releasing a will, instructions, contracts, encrypted archives |
-| Digital access | Delegating permissions, issuing limited recovery means |
-| Development and open source | Transferring a repository, archiving a project, changing visibility after review |
-| Infrastructure | Starting an operational handover, shutting services down safely, starting recovery |
-| Investigation | Handing an evidence bundle to a newsroom, a lawyer or an independent custodian |
-| Publishing | Publishing a prepared statement, article, web page or archive |
-| Organisation | Starting succession, announcing an incident, activating a crisis team |
-| Custom integration | Webhook, typed adapter, external workflow, user policy |
-
-## Safety is the product
-
-The worst outcome is not a message that arrives late. The worst outcome is that the plan exposes
-a source while the journalist is merely out of signal. So every plan holds to these rules:
-
-- Silence is never equated with death.
-- Each effect has its own policy and authorization.
-- Sensitive content is encrypted, and permissions are the least that are needed.
-- Replayed statements, compromised keys and coercion are part of the threat model.
-- Evidence, friends' attestations and the consensus of operating nodes are kept independent.
-- When evidence is insufficient, the safe default is to perform no irreversible effect.
-- Every decision leaves an auditable trace and can be simulated beforehand.
-
-A legal will and a technical executor of instructions are not the same thing. Grand Finale can
-keep and release legal documents, but it does not replace them.
-
-**First milestone:** one complete scenario that a person builds in the editor, exports, loads
-again and simulates with the same result in the browser and in the CLI, with every effect
-simulated.
-
-## See it run
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/terminal-dark.svg">
-    <img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/terminal-light.svg" alt="A terminal session: clone, cargo test, cargo xtask gen --check, the README signpost check and the site build, each ending green." width="100%">
-  </picture>
-</p>
-
-The recording is generated from [`scripts/terminal-session.json`](https://github.com/korczis/grand-finale/blob/main/scripts/terminal-session.json):
-real commands with their real closing lines.
-
-## The cycle in four acts
-
-<table>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-1-confirm-dark.svg"><img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-1-confirm-light.svg" alt="1. Confirm: each cycle issues a fresh challenge; a signed reply inside the window keeps the plan idle."></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-2-escalate-dark.svg"><img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-2-escalate-light.svg" alt="2. Escalate: silence counts only on healthy channels; then friends are asked to attest."></picture></td>
-  </tr>
-  <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-3-agree-dark.svg"><img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-3-agree-light.svg" alt="3. Agree: k distinct no_contact attestations meet the quorum; coordinators acknowledge."></picture></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-4-release-dark.svg"><img src="https://github.com/korczis/grand-finale/raw/main/site/static/img/cycle-4-release-light.svg" alt="4. Release: a hold, then the simulated release; a signed stand-down before the hold ends wins."></picture></td>
-  </tr>
-</table>
-
-The pictures are generated, not drawn: `node scripts/illustrations.mjs` writes them as seeded SVG
-(light and dark), and the site build refuses a stale one.
-
-## How a cycle decides
-
-A plan is a typed, acyclic graph of one cycle; recurrence lives in the schedule node, never in
-an edge. The node kinds, in palette order:
-
-| Node | What it does |
-|---|---|
-| `schedule` | Entry of every cycle: cycle *k* is due at `first + k * every`. |
-| `challenge` | Issues a fresh challenge on the listed channels. |
-| `window` | Waits for deliberate confirmation; silence counts only when channel health is verified for the whole window, otherwise the outcome is `unknown`, and unknown pauses. |
-| `branch` | A Rhai policy chooses one of the declared routes. |
-| `attestation` | Escalates to registered friends and collects their signed attestations. |
-| `quorum` | *k* distinct friends attested `no_contact`. |
-| `action` | A pre-authorized simulated effect, behind coordinator acknowledgments and a hold. |
-| `pause` | Stops the plan safely until a new authorized revision. |
-| `complete` | Closes the cycle: `confirmed` resets the miss counter, `missed` increments it. |
-
-**Safety invariants.** S1 (static, checked by the validator): every path from the schedule to an
-`action` passes a `window` by its `elapsed` edge and a `quorum` by its `met` edge, and takes no
-`unknown` edge. R1 (runtime): the path a cycle actually took satisfies the same, then
-`threshold` matching coordinator acknowledgments bound to the plan digest, cycle, action, round,
-evidence position and deadline, then a hold. A signed stand-down received before the hold ends
-wins.
-
-**Evidence.** The host assigns each log entry its position and receive time; a sender's claimed
-timestamp never places evidence in a window. Activity, link fetches and malformed input are
-never confirmation. Every statement is GF-CJ1 canonical JSON signed with Ed25519 and names the
-plan digest, cycle and fresh nonce it answers, so a signature cannot be replayed elsewhere.
-
-## Architecture
-
-| Crate | Role |
-|---|---|
-| [`gf-model`](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/README.md) | Contracts: `grand-finale.plan/v1`, `grand-finale.evidence/v1`, GF-CJ1 canonical JSON and digests, Ed25519 statements, the validator (S1) and the inferred report. Uses AlgoGlyph's Kahn order for the plan DAG. |
-| [`gf-engine`](https://github.com/korczis/grand-finale/blob/main/crates/gf-engine/README.md) | Runtime: `evaluate(plan, log, now) -> Trace` (pure: no clock, randomness or I/O), the sandboxed Rhai policy host, the simulator driven by `grand-finale.scenario/v1`, and the adapter registry. |
-| [`gf-cli`](https://github.com/korczis/grand-finale/blob/main/crates/gf-cli/README.md) | The `grand-finale` binary: validate, sign, simulate and replay plans locally. |
-| [`gf-wasm`](https://github.com/korczis/grand-finale/blob/main/crates/gf-wasm/README.md) | The engine for the browser: one JSON entry point over a raw C ABI (no wasm-bindgen). |
-| [`xtask`](https://github.com/korczis/grand-finale/blob/main/xtask/README.md) | `cargo xtask gen [--check]`: fixture plans, schemas and every other derived file, with a drift check. |
-
-Rules every change keeps:
-
-- **Determinism.** The same plan, log and `now` give a byte-identical trace and trace digest.
-  Evaluation replays the log from the start every time, which is how a restart recovers.
-- **The digest is what was authorized.** A plan's digest is GF-CJ1 over the plan without
-  `authorization` and without each node's `ui` (editor layout). Moving a box changes nothing
-  that was signed; changing anything else does.
-- **A policy proposes, the host enforces.** Rhai runs with no registered host function (no
-  file system, network, shell, clock or randomness), `eval` and imports removed, bounded
-  operations and sizes; every failure becomes the explicit outcome `unknown`.
-- **Test keys are public on purpose.** Fixtures and the simulator sign with keys derived from
-  `SHA-256("grand-finale/test-key/v1:" + verifier_id)`. They are valid against no service; a plan
-  meant for real use registers keys its owner generated.
-- **Unknown fields are refused** in every contract type (`deny_unknown_fields`).
-
-## Commands
+## Build and verify in one screen
 
 ```sh
-cargo test                                   # default members: gf-model, gf-engine, gf-cli, xtask
-cargo test -p gf-engine                      # one crate
-cargo test -p gf-engine policy::tests        # one module (or a full test path)
-cargo clippy --all-targets -- -D warnings
-cargo fmt --check
-cargo xtask gen                              # regenerate fixtures, schemas and derived docs
-cargo xtask gen --check                      # write nothing, fail on drift
-cargo build -p gf-wasm --release --target wasm32-unknown-unknown
-
-node scripts/readme-index.mjs                # refresh every folder's README.md signpost
-node scripts/readme-index.mjs --check        # fail on a missing, stale or undescribed one
-npm ci && node scripts/site-build.mjs        # the site exactly as CI builds it (site/public)
-node scripts/site-build.mjs --serve          # zola serve with the same inputs
+git fetch origin feat/engine-simulator && git switch feat/engine-simulator   # until PR #1 merges
+cargo test --workspace --locked
+cargo run --quiet --locked -p gf-cli -- check fixtures/scenarios
+cargo build -p gf-wasm --profile wasm --target wasm32-unknown-unknown --locked
 ```
 
-The toolchain is pinned in `rust-toolchain.toml` (1.98.1 with the wasm32 target; MSRV 1.90),
-Zola in `.zola-version`. Node 24 builds the site; dependencies install from the public npm
-registry only.
+The toolchain pin is `rust-toolchain.toml` (1.98.1, MSRV 1.90). The details are in
+[[Build and Verify]].
 
-## Every folder is a signpost
+## Component status
 
-Each folder carries a `README.md` with YAML front matter (`title`, `description`, optional
-`weight`, the keys Zola reads) and a generated region listing its subfolders and files with a
-summary derived from the sources (a crate's `Cargo.toml` description, a module's `//!` doc, a
-file's leading comment). `scripts/readme-index.mjs` maintains them; the same tree becomes the
-site (one page per folder) and the wiki. The rule is
-[`project.every-folder-has-a-readme`](https://github.com/korczis/grand-finale/blob/main/ai/repo/rules/project/every-folder-has-a-readme.v1.md).
+This table uses the five labels of
+[`project.honest-status`](https://github.com/korczis/grand-finale/blob/main/.ai/repo/rules/project/honest-status.v1.md):
+proposed, illustrated, simulated, implemented, operationally verified.
 
-## Majordomus
+| Component | Status | Where |
+|---|---|---|
+| Plan model, validator, static invariant S1 | implemented | PR #1 (`gf-model`) |
+| Deterministic evaluator, runtime invariant R1 | implemented | PR #1 (`gf-engine`) |
+| Sandboxed Rhai policy host | implemented | PR #1 (`gf-engine/src/policy.rs`) |
+| Check-ins, escalation, friends' quorum, node agreement, hold | simulated | PR #1 fixtures |
+| Release and notification effects | simulated | outbox only |
+| `grand-finale` CLI | implemented | PR #1 (`gf-cli`) |
+| Engine in WASM, browser editor | implemented | PR #2 |
+| Real carriers (e-mail, SMS, Git, social, chain) | proposed | registered inert |
+| Network protocol between independent nodes | proposed | [[Coordination and Distribution]] |
+| Threshold custody of release material | proposed | ADR 0005 |
 
-This repository is supervised by [Majordomus](https://majordomus.dev): the provider-neutral AI
-layer lives in [`.ai/`](https://github.com/korczis/grand-finale/blob/main/ai/README.md), and `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` are
-projections of it.
+Nothing is operationally verified.
 
-```sh
-majordomus context                           # what a worker needs before starting
-majordomus start "<task>" --scope <paths>    # one scoped task per checkout
-majordomus check                             # consistent with policy, scope and state?
-majordomus finish --outcome completed --verify-command "<cmd>"
+## The cycle the engine evaluates
+
+```mermaid
+flowchart LR
+  S[schedule: due] --> C[challenge: issued]
+  C --> W{window}
+  W -- confirmed --> OK[complete: confirmed]
+  W -- elapsed --> B{branch: Rhai}
+  W -- unknown --> P[pause]
+  B -- escalate --> F{attestation}
+  B -- recheck --> M[complete: missed]
+  F -- contact --> OK
+  F -- collected --> Q{quorum}
+  Q -- met --> A[action: R1, rounds, hold, simulated effect]
+  Q -- unmet / unknown --> P
 ```
 
-The project rules are in [`.ai/repo/rules/project/`](https://github.com/korczis/grand-finale/blob/main/ai/repo/rules/project/README.md); the
-vendored Majordomus and fleet rules (done means deployed and verified, Flowbite Pro, every entity
-has a page, public surfaces stay modern) apply as well.
+This is the fixture `fixtures/plans/journalist.plan.json`, reduced to its main edges. Every
+`unknown` outcome leads to a pause, and no path reaches the action without `window -> elapsed` and
+`quorum -> met` (S1, checked again at runtime as R1).
 
-## Licence
+## About this wiki
 
-MIT.
-
-<!-- readme-index:begin: generated by scripts/readme-index.mjs, edit outside -->
-
-| Folder | What it holds |
-|---|---|
-| [.githooks/](https://github.com/korczis/grand-finale/blob/main/githooks/README.md) | Git hooks of the repository (git config core.hooksPath .githooks): the gates policy.yaml enforcement wires to pre-commit and pre-push. |
-| [.github/](https://github.com/korczis/grand-finale/blob/main/github) | GitHub configuration: the Actions workflows. |
-| [scripts/](scripts) | Repository scripts: the README signpost generator, the site build and vendored tools. |
-| [site/](site) | The Zola site: the README tree rendered as one page per folder, Flowbite 4, Alpine.js and ECharts, built by scripts/site-build.mjs. |
-| [.ai/](https://github.com/korczis/grand-finale/blob/main/ai/README.md) | Exempt: Majordomus owns the .ai/ layer: each directory carries a context/v1 README.md contract (schema/id/kind front matter) that `majordomus doctor` validates. |
-
-| File | What it is |
-|---|---|
-| [.gitignore](https://github.com/korczis/grand-finale/blob/main/gitignore) | — |
-| [.zola-version](https://github.com/korczis/grand-finale/blob/main/zola-version) | — |
-| [AGENTS.md](https://github.com/korczis/grand-finale/blob/main/AGENTS.md) | AGENTS.md |
-| [CLAUDE.md](https://github.com/korczis/grand-finale/blob/main/CLAUDE.md) | CLAUDE.md |
-| [GEMINI.md](https://github.com/korczis/grand-finale/blob/main/GEMINI.md) | GEMINI.md |
-| [package-lock.json](https://github.com/korczis/grand-finale/blob/main/package-lock.json) | — |
-| [package.json](https://github.com/korczis/grand-finale/blob/main/package.json) | The Grand Finale documentation site: the README tree rendered by Zola with Flowbite 4, Alpine.js and ECharts. |
-
-<!-- readme-index:end -->
+- **Two sources.** The pages listed above are written in the repository under `docs/wiki/` and
+  published with `scripts/wiki-sync.sh`. That script shows the diff of every page it would change
+  and publishes only the diff that was shown. The folder pages under "Repository tree" are
+  generated from each folder's `README.md` by `scripts/readme-index.mjs --wiki`. Edit the
+  repository, never the wiki.
+- **Diagrams** are Mermaid rendered by GitHub. They are static because a wiki runs no script.
