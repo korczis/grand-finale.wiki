@@ -10,6 +10,6 @@ Cargo configuration of the workspace: the cargo xtask alias.
 
 | File | What it is |
 |---|---|
-| [config.toml](https://github.com/korczis/grand-finale/blob/main/cargo/config.toml) | — |
+| [config.toml](https://github.com/korczis/grand-finale/blob/main/.cargo/config.toml) | — |
 
 <!-- readme-index:end -->

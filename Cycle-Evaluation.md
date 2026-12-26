@@ -6,10 +6,16 @@ the log, then replays every cycle from the schedule's `first` instant up to `now
 plan's graph node by node. A plan is the graph of **one cycle**; the schedule repeats it. A
 missed check-in leads to escalation, never to a conclusion about the person.
 
+The design is a deterministic state machine replayed over an ordered log ([Schneider, 1990](#ref-schneider-1990)): the state is
+never stored, it is computed from the log each time. What the log cannot say is as important. From
+silence alone nobody can tell a stopped participant from a slow one ([Fischer et al., 1985](#ref-fischer-1985)), so the engine asks
+for a second kind of evidence, the health of the channels, and keeps `unknown` as an outcome of its
+own.
+
 > **Source.** `crates/gf-engine/src/eval.rs` and `crates/gf-model/src/time.rs`. Time in the engine
 > is virtual: it never reads a wall clock. Every instant comes from the plan, the evidence log or
 > the caller's `now`.
-> The reader's version: [What you declare, what is inferred and what the runtime enforces](https://korczis.github.io/grand-finale/en/architecture/plan-model/) in Mechanisms and principles.
+> The reader's version: [What you declare, what is inferred and what the runtime enforces](https://ifever.dev/en/architecture/plan-model/) in Mechanisms and principles.
 
 ## The evaluation loop
 
@@ -17,7 +23,9 @@ missed check-in leads to escalation, never to a conclusion about the person.
    authorization is missing or invalid gives `paused` (`plan.unauthorized`). The plan's policies
    are loaded once per call.
 2. **Ingestion.** Reading stops at the first entry received after `now`; bad times, wrong
-   positions, non-monotonic receive times and duplicates are refused (see [[Evidence and Trust]]).
+   positions and non-monotonic receive times are refused, and a repeat that no step can need is
+   dropped. Which copy of a signed statement counts is decided by the step that reads it (see
+   [[Evidence and Trust]]).
 3. **Cycles.** For cycle *k* opening at or before `now`, the engine walks from the schedule node,
    taking the edge for each node's outcome, until the cycle ends:
 
@@ -84,6 +92,7 @@ The `challenge` node issues a fresh challenge on its channels and records the in
 | `confirmed` | `required_confirmations` deliberate responses on distinct channels | `window.confirmed` |
 | `elapsed` | no confirmation, and at least `min_healthy_channels` channels verified healthy and complete for the whole window | `window.elapsed_healthy` |
 | `unknown` | no confirmation, and fewer channels verified | `window.unknown_observation` |
+| `sos` | a valid signed SOS while the window is open, in a plan that routes it | `window.sos` |
 
 While the window is open and `now` is before its end, the trace status is `awaiting` with the
 window's end as the next deadline. A window that ended without a confirmation waits for the channel
@@ -124,7 +133,8 @@ period.
   (`attestation.collected`) and the `quorum` node counts distinct friends attesting
   `no_contact` against its threshold, which a `raise` policy may only increase.
 - **A late reply from the principal** during escalation still stands the cycle down
-  (`evidence.accepted.late_confirmation`).
+  (`evidence.accepted.late_confirmation`), when the principal's own key or code made it. A late
+  reply made with a response key is refused (`evidence.rejected.response_key_cannot_stand_down`).
 
 | Quorum outcome | Rule id | Next in the reference plan |
 |---|---|---|
@@ -151,11 +161,33 @@ quorum of 2 of 3, and a release behind 2 of 3 coordinators, a 1-day acknowledgme
 
 `timely-confirmation`, `friend-confirms-contact`, `late-confirmation`, `channel-outage`,
 `cautious-policy`, `automated-activity`. Run them with `grand-finale simulate`
-([[Build and Verify]]) or in the browser at <https://korczis.github.io/grand-finale/en/simulate/>.
+([[Build and Verify]]) or in the browser at <https://ifever.dev/en/simulate/>.
+
+## Limits
+
+- **The health reports are trusted.** They play the part of a failure detector, which may be wrong
+  ([Chandra and Toueg, 1996](#ref-chandra-1996)). A monitor that reports a dead channel as healthy turns an outage into verified silence;
+  `min_healthy_channels` above 1 only asks for more than one such mistake.
+- **Verified silence is about channels, not about a person.** It says that a reply would have
+  arrived. It does not say why none came.
+- **Replay costs time.** Each step reads the log from its start, so the cost grows with the number of
+  cycles times the length of the log. One call evaluates at most 520 cycles.
+- **Nothing calls the engine by itself.** A scheduler on a real clock is proposed, so today a missed
+  evaluation is a missed deadline.
+
+## References
+
+<!-- gf:references:begin: written by cargo xtask gen from registry/references.toml -->
+
+- <a id="ref-chandra-1996"></a>**Chandra and Toueg, 1996.** T. D. Chandra, S. Toueg. *Unreliable failure detectors for reliable distributed systems*. Journal of the ACM 43(2), 225-267, 1996. <https://doi.org/10.1145/226643.226647>
+- <a id="ref-fischer-1985"></a>**Fischer et al., 1985.** M. J. Fischer, N. A. Lynch, M. S. Paterson. *Impossibility of distributed consensus with one faulty process*. Journal of the ACM 32(2), 374-382, 1985. <https://doi.org/10.1145/3149.214121>
+- <a id="ref-schneider-1990"></a>**Schneider, 1990.** F. B. Schneider. *Implementing fault-tolerant services using the state machine approach: a tutorial*. ACM Computing Surveys 22(4), 299-319, 1990. <https://doi.org/10.1145/98163.98167>
+
+<!-- gf:references:end -->
 
 ## Related
 
 [[Plan Schema]] · [[Evidence and Trust]] ·
-[Unknown is not silence](https://korczis.github.io/grand-finale/en/rules/unknown-is-not-silence/) ·
-[Friends' quorum](https://korczis.github.io/grand-finale/en/rules/friends-quorum/) ·
-[Self-hosted check-in and escalation workflows](https://korczis.github.io/grand-finale/en/architecture/self-hosted-check-ins/)
+[Unknown is not silence](https://ifever.dev/en/rules/unknown-is-not-silence/) ·
+[Friends' quorum](https://ifever.dev/en/rules/friends-quorum/) ·
+[Self-hosted check-in and escalation workflows](https://ifever.dev/en/architecture/self-hosted-check-ins/)

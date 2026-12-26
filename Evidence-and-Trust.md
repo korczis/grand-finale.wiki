@@ -1,14 +1,18 @@
 # Evidence and Trust: log ingestion, statement binding, signatures, and what is refused
 
 The engine decides only on evidence in an append-only log, and it is strict about what counts.
-Silence alone never confirms anything, and noise never releases anything. This page is written
+Silence alone never confirms anything, and noise never releases anything. Two choices carry the rest:
+the order of the log is the host's order of receipt, not the senders' clocks, which are not
+comparable without synchronisation ([Lamport, 1978](#ref-lamport-1978)); and every statement of a person or a node is signed over the exact question it answers, so it cannot be
+moved to another one. This page is written
 from `crates/gf-model/src/evidence.rs`, `crates/gf-model/src/crypto.rs` and
 `crates/gf-engine/src/eval.rs`; the evaluator's own documentation points here.
 
 > **Source.** The decision is [ADR 0007](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0007-evidence-and-confirmation.md).
-> In this release every log entry comes from the simulator (`source: simulator`) and is signed with
-> the published test keys.
-> The reader's version: [Threat model and privacy](https://korczis.github.io/grand-finale/en/architecture/threat-model/) in Mechanisms and principles.
+> In this release an entry comes from the simulator (`source: simulator`), signed with the published
+> test keys, or from the own-keys page (`source: browser`), signed with keys the browser made. The
+> evaluator does not read `source`.
+> The reader's version: [Threat model and privacy](https://ifever.dev/en/architecture/threat-model/) in Mechanisms and principles.
 
 ## Status
 
@@ -30,9 +34,19 @@ Document `grand-finale.evidence/v1`. Each entry is `{seq, at, source, evidence}`
   an entry whose `seq` is not its index (`evidence.rejected.bad_position`), and an entry received
   earlier than the one before it (`evidence.rejected.non_monotonic`).
 - **Duplicates count once.** An entry identical (in GF-CJ1) to an earlier one is ignored as
-  `evidence.duplicate`. A stand-down, an SOS and a health report are the exceptions: they are never counted,
+  `evidence.duplicate`. For an answer, an attestation and an acknowledgment the earlier copy is one
+  that was accepted, or one that the same step has read. One that came before its cycle opened
+  (`evidence.ignored.cycle_not_open`), or that another step refused, silences no copy that comes in
+  time. Each step that reads such a copy judges it, so a window counts a copy that an earlier
+  window refused among its own refusals, as it does an SOS refused in an earlier window. A copy of
+  one that was accepted is read by no step: it counted once and stands nothing down, wherever it
+  comes. A stand-down, an SOS and a health report are the exceptions: they are never counted,
   so every copy is read. The earlier stand-down may have come before its cycle opened (scenario
   `early-stand-down`), and the earlier health report before the time it speaks about was over.
+- **Before its step.** An attestation that came while its cycle was open but before the friends
+  were asked, or an acknowledgment that came before its round opened, is read by no step. It is
+  named at the time it came (`evidence.ignored.step_not_open`) and counts for nothing. A step reads
+  what comes in the second it opens.
 - **Append-only storage.** A stored log accepts only an extension of itself; a log that would
   rewrite a stored position is refused.
 
@@ -47,6 +61,7 @@ Document `grand-finale.evidence/v1`. Each entry is `{seq, at, source, evidence}`
 | `attestation` | `friend`, `cycle`, `nonce`, `observation`, `basis_digest`, `expires_at`, `signature` | A friend's `contact` can close the cycle as confirmed. |
 | `ack` | `coordinator`, `cycle`, `action`, `round`, `evidence_position`, `deadline`, `vote`, `signature` | No; it is node agreement for an action. |
 | `cancel` | `cycle`, `signature` | No; it stands the cycle down. |
+| `sos` | `cycle`, `signature` | No; it takes the window's `sos` edge, which can lead only to a safety notice. |
 | `malformed` | `reason` | Never: recorded, never interpreted (`evidence.rejected.malformed`). |
 
 ## Statements and binding
@@ -58,14 +73,17 @@ challenge.
 | Tag | Signed by | Binds |
 |---|---|---|
 | `gf.plan/v1` | principal | plan id, revision, digest |
-| `gf.confirm/v1` | principal (or a code derived from it) | plan id, plan digest, cycle, purpose, nonce, channel, verifier, expiry |
+| `gf.confirm/v1` | principal, or the response key the channel names (or a code derived from the statement) | plan id, plan digest, cycle, purpose, nonce, channel, verifier, expiry |
 | `gf.attest/v1` | friend | plan digest, cycle, nonce, friend, observation, basis digest, expiry |
 | `gf.ack/v1` | coordinator | plan digest, cycle, action, round, evidence position, deadline, coordinator, vote |
 | `gf.cancel/v1` | principal | plan digest, cycle |
+| `gf.sos/v1` | principal | plan digest, cycle |
 
-Signatures are Ed25519 (`ed25519-dalek`, RFC 8032) with strict verification. Signature failures
+Except for an answer made with a response key, signatures are Ed25519 (`ed25519-dalek`; [RFC 8032](#ref-rfc-8032), [Bernstein et al., 2012](#ref-bernstein-2012)) with strict verification, digests are
+SHA-256 ([RFC 6234](#ref-rfc-6234)), and the signed bytes are a canonical form of JSON after [RFC 8785](#ref-rfc-8785). Signature failures
 appear as `evidence.rejected.signature_mismatch`, `.bad_signature_encoding`, `.bad_public_key`
-or `.not_canonical`.
+or `.not_canonical`. A stand-down that does not verify is named this way whenever it
+arrives, because its sender could otherwise believe that it worked.
 
 ## A deliberate confirmation
 
@@ -73,13 +91,14 @@ A `response` counts only when all of these hold, checked in this order (the reje
 brackets):
 
 1. its channel was challenged in this cycle (`evidence.rejected.channel_not_challenged`);
-2. the verifier is the principal (`evidence.rejected.not_principal`);
+2. the verifier is the one the channel names, or the principal's own when it names none (`evidence.rejected.not_principal`);
 3. it names this cycle (`evidence.rejected.wrong_cycle`);
 4. it carries this challenge's nonce (`evidence.rejected.wrong_nonce`);
 5. it names the challenge's purpose (`evidence.rejected.wrong_purpose`);
 6. its expiry is the window's end (`evidence.rejected.wrong_expiry`);
 7. its proof verifies: the code on a code channel (`evidence.rejected.bad_code`) or the
-   principal's signature on a signature channel.
+   principal's signature on a signature channel, or the passkey, EIP-191 or signed-commit proof the
+   channel asks for.
 
 The window needs `required_confirmations` confirmations on **distinct** channels; a second
 response on the same channel counts once (`evidence.counted_once`).
@@ -126,8 +145,10 @@ principal may still answer, so the pause comes at its end. Any other report that
 decision changes nothing. See
 [ADR 0017](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0017-a-late-outage-report-withdraws-the-silence.md).
 
-A challenge whose channels are all reported down when it is due is `unknown`
-(`challenge.no_channel`).
+A challenge whose channels are all reported down before it is due is `unknown`
+(`challenge.no_channel`). A report received in the very second the challenge is issued comes after
+it: the challenge stands, and the window reads the report. What a trace has given is never taken
+back by an entry received later or in the same second.
 
 ## Friends' attestations
 
@@ -150,7 +171,10 @@ log.
 
 A valid signed `cancel` for this cycle, or a valid late `response` to this cycle's challenge, is
 a stand-down. Received at or before the end of the hold, it wins (`cancel.stand_down`,
-`evidence.accepted.late_confirmation`); a tie goes to the stand-down. Received after the effect,
+`evidence.accepted.late_confirmation`); a tie goes to the stand-down. A late response counts only
+when the principal's own key or code made it. One made with a response key (a passkey, a wallet or
+an SSH key, ADR 0020) answers inside the window and nothing else: after the window it is refused
+(`evidence.rejected.response_key_cannot_stand_down`), and the cycle goes on. Received after the effect,
 it is recorded (`cancel.after_effect`) and rewrites nothing. A valid cancel for a cycle that has not
 opened yet, or has closed, stops nothing: the trace names it when it arrives
 (`cancel.cycle_not_open`), and the same cancel sent again while the cycle runs still wins. A cancel
@@ -166,8 +190,32 @@ Fixture scenarios, each with an expectation the CI checks: `timely-confirmation`
 `non_monotonic_and_misnumbered_entries_are_refused`, `cancellation_versus_decision_ordering`,
 and the property test `no_release_without_the_full_path` over random noise.
 
+## Limits
+
+- **The host is trusted for order and time.** Whoever writes the log can delay an entry or leave it
+  out. The engine sees neither.
+- **Health reports are not signed.** Whoever can write to the log can declare a channel healthy, and so
+  turn an outage into verified silence.
+- **A code is not an identity.** On e-mail and SMS it proves that somebody read the challenge.
+- **Independence is not checked.** The quorum counts distinct keys. Two keys of one person, or two
+  friends who asked the same third person, count as two.
+- **Keys do not expire and cannot be revoked** in the engine (the recorded gap of INV-006 in
+  `formal/invariants.toml`).
+
+## References
+
+<!-- gf:references:begin: written by cargo xtask gen from registry/references.toml -->
+
+- <a id="ref-bernstein-2012"></a>**Bernstein et al., 2012.** D. J. Bernstein, N. Duif, T. Lange, P. Schwabe, B.-Y. Yang. *High-speed high-security signatures*. Journal of Cryptographic Engineering 2(2), 77-89, 2012. <https://doi.org/10.1007/s13389-012-0027-1>
+- <a id="ref-lamport-1978"></a>**Lamport, 1978.** L. Lamport. *Time, clocks, and the ordering of events in a distributed system*. Communications of the ACM 21(7), 558-565, 1978. <https://doi.org/10.1145/359545.359563>
+- <a id="ref-rfc-6234"></a>**RFC 6234.** D. Eastlake 3rd, T. Hansen. *US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)*. RFC 6234, IETF, 2011. <https://www.rfc-editor.org/rfc/rfc6234>
+- <a id="ref-rfc-8032"></a>**RFC 8032.** S. Josefsson, I. Liusvaara. *Edwards-Curve Digital Signature Algorithm (EdDSA)*. RFC 8032, IRTF, 2017. <https://www.rfc-editor.org/rfc/rfc8032>
+- <a id="ref-rfc-8785"></a>**RFC 8785.** A. Rundgren, B. Jordan, S. Erdtman. *JSON Canonicalization Scheme (JCS)*. RFC 8785, 2020. <https://www.rfc-editor.org/rfc/rfc8785>
+
+<!-- gf:references:end -->
+
 ## Related
 
 [[Glossary]] · [[Threat Model]] · [[Cycle Evaluation]] ·
-[Evidence is bound to plan, cycle, purpose and challenge](https://korczis.github.io/grand-finale/en/rules/evidence-binding/) ·
-[A deliberate confirmation closes the cycle](https://korczis.github.io/grand-finale/en/rules/deliberate-confirmation/)
+[Evidence is bound to plan, cycle, purpose and challenge](https://ifever.dev/en/rules/evidence-binding/) ·
+[A deliberate confirmation closes the cycle](https://ifever.dev/en/rules/deliberate-confirmation/)

@@ -18,6 +18,7 @@ Files Zola copies verbatim: the favicon and the site's own JavaScript (vendored 
 
 | File | What it is |
 |---|---|
+| [algorithms.json](https://github.com/korczis/grand-finale/blob/main/site/static/algorithms.json) | — |
 | [favicon.svg](https://github.com/korczis/grand-finale/blob/main/site/static/favicon.svg) | — |
 
 <!-- readme-index:end -->

@@ -4,7 +4,13 @@ The engine is built to be checked by anyone: the same plan, log and `now` give a
 trace and trace digest on any machine, in the command line and in the browser. This page lists
 what is tested, where, and how to reproduce a result yourself. Every scenario is simulated.
 
-> The reader's version: [Rust, Rhai and WASM](https://korczis.github.io/grand-finale/en/architecture/rust-rhai-wasm/) in Mechanisms and principles.
+Three kinds of evidence are kept apart. A scenario shows one case. A property test looks for a
+counterexample among random ones, after [Claessen and Hughes, 2000](#ref-claessen-2000). A theorem in Lean 4 ([de Moura and Ullrich, 2021](#ref-moura-2021)) holds for every plan
+and log of the model, and says nothing about the Rust code by itself. The model has
+its own limits: it is older than the safety notices, and does not cover them
+([`formal/README.md`](https://github.com/korczis/grand-finale/blob/main/formal/README.md)).
+
+> The reader's version: [Rust, Rhai and WASM](https://ifever.dev/en/architecture/rust-rhai-wasm/) in Mechanisms and principles.
 
 ## Status
 
@@ -12,7 +18,7 @@ what is tested, where, and how to reproduce a result yourself. Every scenario is
 |---|---|
 | Rust tests, property tests, fixture expectations, WASM build, MSRV | implemented |
 | Browser tests on the built site, WASM against CLI digests | implemented |
-| Wiki drift check (`scripts/wiki-sync.sh --check`) | implemented (this wiki's source branch) |
+| Wiki drift check (`scripts/wiki-sync.sh --check`) | implemented |
 
 ## Continuous integration
 
@@ -20,18 +26,38 @@ On `main` the Pages workflow (`.github/workflows/pages.yml`) calls the Rust gate
 proofs (`lean.yml`) and deploys only when both and the site job passed, so a commit with a red test
 or proof never reaches production. `scripts/deploy-gates.test.mjs` refuses a deploy that skips one.
 
-`.github/workflows/ci.yml`, job `rust`, in this order:
+The steps of `.github/workflows/ci.yml`, in order:
 
-1. `Cargo.lock` names only crates.io and the pinned AlgoGlyph repository.
-2. `cargo fmt --all --check`
-3. `cargo clippy --workspace --all-targets --locked -- -D warnings`
-4. `cargo test --workspace --locked`
-5. `cargo xtask gen --check`: the generated fixture plans are current.
-6. `cargo run --quiet --locked -p gf-cli -- check fixtures/scenarios`: every scenario meets its
-   expectation.
-7. `cargo build -p gf-wasm --profile wasm --target wasm32-unknown-unknown --locked`
+<!-- gf:ci:begin: written by cargo xtask gen from .github/workflows/ci.yml -->
 
-Job `msrv`: `cargo +1.90 check --workspace --exclude gf-wasm --all-targets --locked`.
+| Job | Step |
+|---|---|
+| `rust` | Toolchain (rust-toolchain.toml) |
+| `rust` | Lockfile resolves only public sources |
+| `rust` | fmt |
+| `rust` | clippy |
+| `rust` | test |
+| `rust` | Generated files are current (cargo xtask gen --check) |
+| `rust` | Every connector has its tests, benchmark, theorem and the other parts |
+| `rust` | Every fixture scenario meets its expectation |
+| `rust` | Every theorem, test, rule and scenario that formal/ names exists |
+| `rust` | No Python (rule project.no-python) |
+| `rust` | wasm build (the browser engine) |
+| `rust` | The connector contract builds for the browser too (ADR 0018) |
+| `connectors` | Toolchain (rust-toolchain.toml) with llvm-tools |
+| `connectors` | cargo-llvm-cov |
+| `connectors` | 100 % of gf-connect |
+| `connectors` | The rules of every connector answer within their budget |
+| `connectors` | Every operation of the engine answers within its budget |
+| `connectors` | A benchmark over its budget is refused |
+| `every-line` | Toolchain (rust-toolchain.toml) with llvm-tools |
+| `every-line` | cargo-llvm-cov |
+| `every-line` | Measure the workspace |
+| `every-line` | Every line ran |
+| `msrv` | Rust 1.90 (rust-version in Cargo.toml) |
+| `msrv` | check |
+
+<!-- gf:ci:end -->
 
 ## The fixture scenarios
 
@@ -39,33 +65,45 @@ Each scenario (`fixtures/scenarios/*.scenario.json`, `grand-finale.scenario/v1`)
 situation and states its expectation: the final state, the result of each cycle, exact intent
 counts, and rule ids that must or must not appear.
 
-| Scenario | Expected state | What it proves |
+<!-- gf:scenarios:begin: written by cargo xtask gen from fixtures/scenarios -->
+
+22 scenarios.
+
+| Expected state | Scenario | What happens |
 |---|---|---|
-| `timely-confirmation` | awaiting | A signed Git response, then an SMS code: nothing escalates. |
-| `friend-confirms-contact` | awaiting | After verified silence, a friend's contact closes the cycle. |
-| `late-confirmation` | awaiting | A late valid reply during escalation stands the cycle down. |
-| `malformed-and-duplicates` | awaiting | Garbage is never interpreted; duplicates count once. |
-| `cancel-during-hold` | awaiting | A stand-down during the hold wins; nothing is released. |
-| `early-stand-down` | awaiting | A copy sent before its cycle does not swallow the stand-down that arrives in time. |
-| `automated-activity` | paused | Commits, posts and a link fetch confirm nothing. |
-| `channel-outage` | paused | An outage is `unknown`, not silence. |
-| `conflicting-attestations` | paused | A friend who changes their answer abstains; the quorum is indeterminate. |
-| `forged-and-replayed` | paused | Replayed, wrong-key, guessed-code and wrong-nonce replies are rejected. |
-| `forged-attestations` | paused | Attestations for another revision, with a wrong key or by a stranger do not count. |
-| `no-agreement` | paused | One acknowledgment is not node agreement; the action pauses. |
-| `cautious-policy` | paused | A different Rhai policy changes behaviour without recompiling. |
-| `silent-release` | effected | The full path ends in the simulated release. |
-| `partition-recovery` | effected | A stale view fails round 0; round 1 agrees after the partition heals. |
-| `evening-walk-missed` | effected | A missed check-in on a class A plan raises one safety notice: no quorum, no document. |
-| `cancel-after-effect` | effected | A forged stand-down is rejected; the genuine one after the effect is recorded late. |
+| awaiting | `cancel-during-hold` | Stand-down during the hold |
+| awaiting | `early-stand-down` | A stand-down sent early and again during the hold |
+| awaiting | `friend-confirms-contact` | A friend confirms contact |
+| awaiting | `friends-disagree` | Friends disagree |
+| awaiting | `late-confirmation` | A late confirmation stands the cycle down |
+| awaiting | `malformed-and-duplicates` | Malformed input and duplicates |
+| awaiting | `timely-confirmation` | Timely deliberate confirmation |
+| awaiting | `trusted-person-reaches` | A trusted person gets in touch |
+| effected | `cancel-after-effect` | A stand-down after the effect is recorded, not rewritten |
+| effected | `evening-walk-missed` | A missed check-in on an evening walk raises one safety notice |
+| effected | `family-archive-handover` | A family archive reaches the brother after verified silence |
+| effected | `maintainer-handover` | A handover runbook reaches the named successor after verified silence |
+| effected | `partition-recovery` | Divided network, then recovery |
+| effected | `ride-without-a-return` | A ride without a return |
+| effected | `silent-release` | Verified silence leads to a simulated release |
+| paused | `automated-activity` | Activity is not confirmation |
+| paused | `cautious-policy` | Same silence, cautious policy |
+| paused | `channel-outage` | Channel outage: unknown, not silence |
+| paused | `conflicting-attestations` | Conflicting attestations |
+| paused | `forged-and-replayed` | Forged and replayed responses |
+| paused | `forged-attestations` | Forged attestations |
+| paused | `no-agreement` | Coordinators never reach agreement |
+
+<!-- gf:scenarios:end -->
 
 ## The Rust tests
 
-`crates/gf-engine/tests/semantics.rs`:
+The tests the other pages rest on, a selection from `crates/gf-engine/tests/semantics.rs`. The whole
+list is `cargo test --workspace -- --list`.
 
 | Test | Checks |
 |---|---|
-| `every_fixture_scenario_meets_its_expectation` | all fifteen scenarios |
+| `every_fixture_scenario_meets_its_expectation` | every scenario in `fixtures/scenarios/` |
 | `evaluation_is_deterministic_and_replays_from_the_log` | same inputs, same trace digest |
 | `event_order_in_the_input_does_not_change_decisions` | order independence |
 | `restart_replays_the_log_and_runs_each_effect_once` | recovery and idempotency |
@@ -85,6 +123,85 @@ counts, and rule ids that must or must not appear.
 Unit tests sit next to the code in `gf-model` (canonical JSON, signatures, time) and
 `gf-engine` (policy sandbox, adapters).
 
+## Every line of Rust is run by a test
+
+CI measures the whole workspace and judges every line of code in it, old and new
+(rule `project.new-code-is-proven`). The same on your machine:
+
+```sh
+cargo llvm-cov --workspace --locked --lcov --output-path target/lines.lcov
+cargo xtask covered target/lines.lcov
+```
+
+Measure without optimisation. With a `[profile.dev]` above `opt-level = 0` in your own cargo
+configuration the compiler inlines small functions into the tests and their lines read as unrun; put
+`CARGO_PROFILE_DEV_OPT_LEVEL=0` before the first command.
+
+A line no test ran is named by its file and number. A line of closing brackets, and one that only
+stops the program because nothing may reach it (`unreachable!`, `panic!`), asks for no test. That a
+line ran says that a test reached it, not that the test would notice every mistake in it. One that cannot be run in a test is listed in
+`xtask/coverage-exempt.toml` with its reason, and leaves the list when it runs.
+
+## Every line of the scripts is run by a test
+
+The scripts in `scripts/` build and check the site. Their tests are judged by the same gate, after a
+build of the site and with AlgoGlyph checked out at the revision `Cargo.toml` pins:
+
+```sh
+node scripts/site-build.mjs
+ALGOGLYPH_DIR=<checkout> npm run test:scripts
+```
+
+Without `ALGOGLYPH_DIR` the tests against the real oracles are skipped and the gate names the lines
+they would have run. One file is exempt: `scripts/site-build.mjs` is the build itself, which CI runs whole.
+
+## Every operation of the engine has a benchmark
+
+`cargo bench -p gf-wasm --bench operations` measures every operation the engine offers the browser
+(`OPERATIONS` in `crates/gf-wasm/src/lib.rs`) on every fixture it applies to: the plans, the
+scenarios, the safety sessions and the connector bindings. The median of 31 runs may take 4 ms for an
+operation that reads or signs and 60 ms for one that runs a scenario. An operation nobody wrote a
+request for fails the run. The figures are of the native build on the machine that ran them; the
+WASM build is slower.
+
+## A call for help: tests and a proof
+
+`crates/gf-engine/tests/class_a.rs` and `class_boundary.rs` raise signed, forged and unrouted SOS
+calls. `formal/GrandFinale/GrandFinale/Sos.lean` proves over a model of the window and of the path that
+such a call raises a notice and nothing else (INV-017).
+
+## The routes of a plan: tests and a proof
+
+Before a plan runs, the validator refuses one with a route to an effect that does not leave a window
+on `elapsed` and a quorum on `met` (invariant S1). `Static.lean` proves that its verdict is exact: it
+accepts a plan when, and only when, the evaluator would allow the effect after every route there is
+(INV-018). `crates/gf-model/tests/passes.rs` ties the proof to the code. On random graphs the kernel's
+answer equals that of walking every route, and each of the 16 combinations of outcomes is judged as
+in the proof.
+
+## Connector rules: tests, a benchmark and a proof
+
+`crates/gf-connect/tests/modules.rs` runs every case each connector's `config.toml` states.
+`cargo bench -p gf-connect --bench rules` measures the same cases and fails when one takes over 2 ms.
+`formal/GrandFinale/GrandFinale/Modules.lean` proves that a rule can only refuse (INV-016).
+
+A connector's rules are a sum of the shared checks of `modules/connectors/shared/rules.rhai`.
+`Rules.lean` models each check by hand and proves exactly when it finds nothing. From the sum
+`cargo xtask gen` writes `Connectors.lean`: for every built connector a theorem that says exactly
+which configurations its rules accept, and each case of its `config.toml` decided by the same model.
+The proof is about that model, not about the Rhai interpreter. Three things tie the two together: the
+sum is read from the Rhai source, both must give every case the same answer, and
+`crates/gf-connect/tests/shared_rules.rs` runs each shared check in the sandbox on 512 random
+configurations and requires the answer its theorem states.
+
+## Every connector by its parts
+
+`cargo xtask connectors --matrix` lists each built connector with the evidence of ten parts: the API
+document, the MCP tools, the form, the real trial, the example, the page in both languages, the Rhai
+rules, the tests, the Lean theorem and the benchmark. With `--check` it refuses a part that is
+missing. `registry/connector-gaps.toml` names the accepted gaps with their issue; CI compares it with
+the list on `main`, so it only shrinks. The page of all connectors shows the same matrix.
+
 ## The browser tests
 
 `tests/e2e/` runs Playwright against the built site, in both languages:
@@ -96,7 +213,8 @@ Unit tests sit next to the code in `gf-model` (canonical JSON, signatures, time)
 - `editor.spec.mjs`: the editor (see [[WASM and Browser Editor]]).
 - `journey.spec.mjs`, `reader.spec.mjs`, `routes.spec.mjs`: reader paths, phone width,
   keyboard, no-JavaScript reading, every sitemap page, reciprocal language alternates, the 404.
-- `coverage.mjs`: a gate that every executable line of the site's own scripts ran.
+- `coverage.mjs`: a gate that every executable line of every script under `site/static/js` ran. The
+  scripts are found by git; the generated output checks are not judged there, with the reason.
 
 ## Reproduce a trace
 
@@ -111,6 +229,44 @@ A simulation result from `grand-finale simulate --json` carries its `log` and it
 the log can be written out one JSON entry per line and replayed with `evaluate`. Test keys are
 derived from verifier ids, and Ed25519 signatures are deterministic, so regenerating the fixtures
 (`cargo xtask gen`) writes identical bytes.
+
+## Inspect the connector contract
+
+Every connector of the catalog goes through one contract
+([ADR 0018](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0018-one-contract-for-every-connector.md)).
+The command line reads it, and nothing it does sends, resolves a secret or writes a journal.
+
+```sh
+grand-finale connectors list
+grand-finale connectors describe potvrzeni-e-mailem
+grand-finale connectors check fixtures/plans/journalist.plan.json \
+  fixtures/bindings/journalist.signed-webhook.binding.json
+```
+
+- `list` prints every connector with its state: built and verified against the provider's
+  emulator, or pending with the issue that builds it and what that issue waits for.
+- `describe` takes an id or an alias and prints the whole descriptor: its capabilities, limits,
+  settings (and which are secret), the proof it reads, its idempotency window, and whether it
+  publishes to everyone.
+- `check` judges a `grand-finale.binding/v1` document the way the gateway would before any call,
+  and exits 1 when the binding does not fit its connector or this plan revision. `problems` lists
+  every reason with its code and the field it is about; `error` is the first of them.
+- The browser's `connectors`, `connector` and `binding_check` operations give the same JSON; both
+  come from `gf_connect::surface`.
+
+## Prepare a connector's configuration
+
+Each connector is one folder under `modules/connectors/`
+([ADR 0026](https://github.com/korczis/grand-finale/blob/main/.ai/repo/adrs/0026-a-connector-is-a-folder.md)):
+its text, its settings (`config.toml`), its Rhai rules (`rules.rhai`) and a generated README. The page of
+every built connector has a form made from those settings. It checks what you fill in with
+`binding_check` in your browser and gives you the finished `grand-finale.binding/v1` file. It asks
+for a secret only by its name, and sends nothing.
+
+```sh
+cargo test -p gf-connect --test modules   # every case in every folder, and every refusal
+cargo xtask gen                           # the code, the pages and the READMEs from the folders
+```
 
 ## Replay a safety session
 
@@ -130,7 +286,7 @@ grand-finale safety check
   contacts are told. In `position-unavailable` the phone reports but does not know where it is: the
   state is unknown and nobody is told. In `missed-check-in` the rider is home but does not end the
   ride: he is reminded, and five minutes later the contacts are told.
-- The [rider's page](https://korczis.github.io/grand-finale/en/for/motorcycle-riders/#session) shows
+- The [rider's page](https://ifever.dev/en/for/motorcycle-riders/#session) shows
   the same cases minute by minute. Its button replays the chosen one with the engine in your browser
   and compares the digest with the recorded one.
 - `--session <session.json>` takes another session file. One that was changed after it was signed
@@ -139,7 +295,7 @@ grand-finale safety check
 
 ## Reproduce a scenario in the browser
 
-Open a simulation at <https://korczis.github.io/grand-finale/en/simulate/>. The page
+Open a simulation at <https://ifever.dev/en/simulate/>. The page
 runs the fixture through the WASM engine in your browser and shows whether its trace digest
 matches the one computed by the native engine at build time.
 
@@ -150,7 +306,25 @@ non-zero when a page there differs from the live wiki, so it can gate drift; wit
 shows the diff of every page it would change, and `--apply <plan digest>` publishes exactly the
 diff that was shown. See [[Home]].
 
+## Limits
+
+- **Full line coverage is not correctness.** It shows that a line ran, not that its result was
+  checked.
+- **A property test samples.** That it found no counterexample is not a proof that none exists.
+- **The model and the code are linked by tests, not by a proof.** `formal/invariants.toml` names
+  them and records each gap.
+- **Everything runs on synthetic data.** No result here is about a real provider, network or person.
+
+## References
+
+<!-- gf:references:begin: written by cargo xtask gen from registry/references.toml -->
+
+- <a id="ref-claessen-2000"></a>**Claessen and Hughes, 2000.** K. Claessen, J. Hughes. *QuickCheck: a lightweight tool for random testing of Haskell programs*. Proceedings of the fifth ACM SIGPLAN International Conference on Functional Programming, 268-279, 2000. <https://doi.org/10.1145/351240.351266>
+- <a id="ref-moura-2021"></a>**de Moura and Ullrich, 2021.** L. de Moura, S. Ullrich. *The Lean 4 theorem prover and programming language*. Automated Deduction (CADE 28), Lecture Notes in Computer Science, 625-635, 2021. <https://doi.org/10.1007/978-3-030-79876-5_37>
+
+<!-- gf:references:end -->
+
 ## Related
 
 [[Build and Verify]] · [[Evidence and Trust]] · [[Actions and Recovery]] ·
-[Simulations](https://korczis.github.io/grand-finale/en/simulate/)
+[Simulations](https://ifever.dev/en/simulate/)

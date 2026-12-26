@@ -10,8 +10,10 @@
 
 | Folder | What it holds |
 |---|---|
+| [articles/](registry-articles) | The long texts of the site's page families: skeletons.toml declares what an article of each family has, one folder per family holds one TOML file per page in Czech and English; cargo xtask gen refuses one that misses the bar. |
+| [capabilities/](registry-capabilities) | The capability modules (ADR 0025): each file declares one module's public tools, once, and every surface is derived from it. |
 | [catalog/](registry-catalog) | The guide: one TOML file per kind (people, actions, feedback, activity), each entry rendered as its own bilingual page with motives, consequences, the situations it happens in and links shown both ways. |
-| [connectors/](registry-connectors) | The connector atlas: detection connectors (how the plan learns you are there) and release connectors (what it may deliver), one TOML file per family and group; status derived from the engine. |
+| [images/](registry-images) | The image manifest and the style contract of the editorial photographs: provenance, masters, served variants, crops, focal points and alt text, checked by scripts/images.mjs. |
 
 | File | What it is |
 |---|---|
@@ -19,17 +21,22 @@
 | [academy.toml](https://github.com/korczis/grand-finale/blob/main/registry/academy.toml) | The learning path: a stable ordered registry, localized copy and links by entity ID. |
 | [architecture.toml](https://github.com/korczis/grand-finale/blob/main/registry/architecture.toml) | Technical detail pages (cs /architektura/<slug_cs>/, en /en/architecture/<slug_en>/). |
 | [audiences.toml](https://github.com/korczis/grand-finale/blob/main/registry/audiences.toml) | Audiences ("cílovky"): who a page speaks to. |
+| [author-projects.json](https://github.com/korczis/grand-finale/blob/main/registry/author-projects.json) | — |
+| [capabilities.toml](https://github.com/korczis/grand-finale/blob/main/registry/capabilities.toml) | The capability modules (ADR 0025), in the order their capabilities are offered. |
+| [connector-gaps.toml](https://github.com/korczis/grand-finale/blob/main/registry/connector-gaps.toml) | The parts a built connector still lacks, each under the issue that adds it. |
+| [containers.toml](https://github.com/korczis/grand-finale/blob/main/registry/containers.toml) | The widths that are not the layout's: each element or selector that limits its own width, with the reason, and each part of a page (a box, a title) that cannot take the shared one. |
 | [diagrams.toml](https://github.com/korczis/grand-finale/blob/main/registry/diagrams.toml) | One diagram per feature and per rule, drawn for that page alone: what comes in, what is checked, where it can go. |
 | [exceptions.toml](https://github.com/korczis/grand-finale/blob/main/registry/exceptions.toml) | Every exception in a use case's decision table is proved by at least one engine run: the use case's own scenario with a small change, and the end it must reach. |
 | [features.toml](https://github.com/korczis/grand-finale/blob/main/registry/features.toml) | Features: one page pair each (cs /funkce/<slug_cs>/, en /en/features/<slug_en>/). |
 | [glossary.toml](https://github.com/korczis/grand-finale/blob/main/registry/glossary.toml) | The glossary: each term once, in both languages. |
 | [navigation.toml](https://github.com/korczis/grand-finale/blob/main/registry/navigation.toml) | How a visitor finds things: the sidebar's areas, the task groups of the features and of both connector families, the catalogue tree, and the words the search understands. |
+| [references.toml](https://github.com/korczis/grand-finale/blob/main/registry/references.toml) | The bibliography of the technical documents (rule project.documents-are-papers). |
 | [rules.toml](https://github.com/korczis/grand-finale/blob/main/registry/rules.toml) | Rules: what the runtime enforces. |
 | [sessions.toml](https://github.com/korczis/grand-finale/blob/main/registry/sessions.toml) | The safety sessions the site shows, minute by minute: what each recorded case is called and what its moments say. |
 | [site.toml](https://github.com/korczis/grand-finale/blob/main/registry/site.toml) | Site-wide text: the home page, section pages, FAQ and UI strings. |
 | [stories.toml](https://github.com/korczis/grand-finale/blob/main/registry/stories.toml) | The story of every use case in four lengths: one sentence, a lead (perex), a paragraph and the four parts of a page that prints on one A4 sheet. |
 | [templates.toml](https://github.com/korczis/grand-finale/blob/main/registry/templates.toml) | Plan templates: one per fixture plan in fixtures/plans/ that a cycle scenario replays, each a persona and a plain-language text for every node of its plan, in Czech and English. |
-| [tools.toml](https://github.com/korczis/grand-finale/blob/main/registry/tools.toml) | The public tools and the page that explains them (I0065, I0080): one record per tool, read by xtask/src/api.rs, which writes api/v1/<lang>/tools.json. |
+| [tools.toml](https://github.com/korczis/grand-finale/blob/main/registry/tools.toml) | The API page's words and the kinds the API publishes (I0065, I0080), read by xtask/src/api.rs. |
 | [topics.toml](https://github.com/korczis/grand-finale/blob/main/registry/topics.toml) | Topics: the tags of the site. |
 | [trace.toml](https://github.com/korczis/grand-finale/blob/main/registry/trace.toml) | Labels for the rule ids the engine writes into a decision trace. |
 | [typography.json](https://github.com/korczis/grand-finale/blob/main/registry/typography.json) | — |

@@ -148,6 +148,8 @@
 | [evening-walk.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/evening-walk.en.json) | Synthetic evening walk: a missed check-in or an SOS raises only a safety notice |
 | [family-legacy.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/family-legacy.cs.json) | Synthetic family legacy: the family archive goes to the brother alone |
 | [family-legacy.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/family-legacy.en.json) | Synthetic family legacy: the family archive goes to the brother alone |
+| [feature-connector-settings.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/feature-connector-settings.cs.json) | — |
+| [feature-connector-settings.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/feature-connector-settings.en.json) | — |
 | [feature-encrypted-bundle.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/feature-encrypted-bundle.cs.json) | — |
 | [feature-encrypted-bundle.en.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/feature-encrypted-bundle.en.json) | — |
 | [feature-escalation-grace.cs.json](https://github.com/korczis/grand-finale/blob/main/site/static/gen/graph/feature-escalation-grace.cs.json) | — |

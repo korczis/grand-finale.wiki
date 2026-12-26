@@ -11,6 +11,7 @@ The Rust crates of the engine: contracts, runtime, the command line and the brow
 | Folder | What it holds |
 |---|---|
 | [gf-cli/](crates-gf-cli) | grand-finale: validate, sign, simulate and replay plans locally. |
+| [gf-connect/](crates-gf-connect) | Grand Finale connectors: one versioned contract, one registry and one guard for every way evidence comes in and every way an effect goes out. |
 | [gf-engine/](crates-gf-engine) | Grand Finale runtime: deterministic evaluator, Rhai policy host, simulator, coordination and adapters. |
 | [gf-model/](crates-gf-model) | Grand Finale contracts: versioned plan, evidence and decision types, canonical JSON, digests, signatures and validation. |
 | [gf-wasm/](crates-gf-wasm) | The Grand Finale engine for the browser: one JSON entry point over a raw C ABI (no wasm-bindgen). |

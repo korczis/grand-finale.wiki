@@ -10,7 +10,9 @@ The Grand Finale engine for the browser: one JSON entry point over a raw C ABI (
 
 | Folder | What it holds |
 |---|---|
+| [benches/](crates-gf-wasm-benches) | How long every operation of the engine takes: `cargo bench -p gf-wasm`. |
 | [src/](crates-gf-wasm-src) | The browser entry point: `gf_call(json) -> json` over a raw C ABI (the AlgoGlyph pattern: no wasm-bindgen, no generated glue). The same [`call`] runs natively in tests, so the browser and the CLI share one evaluator and one set of fixtures. |
+| [tests/](crates-gf-wasm-tests) | The browser's entry as a caller meets it: the raw memory interface, a simulation stopped at a moment, and the reason each request is refused. |
 
 | File | What it is |
 |---|---|

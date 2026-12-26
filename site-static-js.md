@@ -8,14 +8,23 @@ The site's Alpine components: theme toggle, search loaded on first open, the rep
 
 **Path:** [Grand Finale](Home) / [site](site) / [static](site-static) / js
 
+| Folder | What it holds |
+|---|---|
+| [capabilities/](site-static-js-capabilities) | The handlers of the capability modules (ADR 0025): one file per module, one export per capability, importing nothing. |
+| [gen/](site-static-js-gen) | Modules generated from the registry for the browser and Node alike: the compiled output checks of the public tools and the module that composes their handlers. |
+
 | File | What it is |
 |---|---|
 | [gf-atlas.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-atlas.js) | The connector explorer: a tree to browse by task, text search, facet filters, sorting and a side-by-side comparison over the items the generator wrote into #atlas-data. |
 | [gf-console.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-console.js) | The console of the API page: one form per tool, generated from the same registry, calling exactly what an assistant calls. |
+| [gf-form.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-form.js) | The configuration form of a connector (parts/connector-form.html): one component for every connector, driven by the settings its folder declares. |
 | [gf-graph.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-graph.js) | The one node-graph component of the site (rule project.graphs-are-responsive). |
 | [gf-keys.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-keys.js) | "Try it with your own keys" (I0097, ADR 0013): the one path of a plan run with Ed25519 keys this browser makes. |
+| [gf-lesson.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-lesson.js) | "Run it here" in a lesson of the ecosystem page (I0510): the algorithm's own reference case, run by AlgoGlyph's module (wasm/algoglyph_lab.wasm, built from the pinned sources) in the reader's browser and compared with the answer the package states. |
+| [gf-second-opinion.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-second-opinion.js) | The second opinion on a plan, asked in the reader's own browser (I0501): AlgoGlyph's server (wasm/algoglyph_lab.wasm, built by scripts/algoglyph-lab.mjs) answers the questions validate_plan hands over, and each answer is compared with what the engine said. |
 | [gf-session.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-session.js) | A recorded safety session, minute by minute (parts/session.html). |
 | [gf-sim.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-sim.js) | The simulation pages' Alpine components. |
+| [gf-table.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-table.js) | The one table of the site (parts/table.html, rule project.tables-are-one-component). |
 | [gf-tools.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-tools.js) | The public tools (rule project.public-data-has-an-api). |
 | [gf-wasm.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-wasm.js) | The Rust engine as a function, from the bytes of gf_wasm.wasm (crates/gf-wasm, raw C ABI. |
 | [gf-webmcp.js](https://github.com/korczis/grand-finale/blob/main/site/static/js/gf-webmcp.js) | The site's tools in the browser: fetched once, run by gf-tools.js, and offered to the browser's agent where it has WebMCP (window.toolManager, the WebMCP draft of 2026-12-16). |

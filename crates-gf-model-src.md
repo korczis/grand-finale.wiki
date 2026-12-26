@@ -10,6 +10,7 @@ Grand Finale contracts.
 
 | Folder | What it holds |
 |---|---|
+| [proofs/](crates-gf-model-src-proofs) | How a deliberate response proves itself (ADR 0020): one entry, [`verify`], for every [`ResponseProof`] a channel names. |
 | [safety/](crates-gf-model-src-safety) | Safety Sessions (ADR 0015): time-bounded monitoring whose geography is evidence, decided in Rust only. |
 
 | File | What it is |
@@ -20,7 +21,10 @@ Grand Finale contracts.
 | [evidence.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/evidence.rs) | Evidence log `grand-finale.evidence/v1` and the statements evidence carries. |
 | [graph.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/graph.rs) | The graph projection `grand-finale.graph/v1`: a plan as the nodes and labelled edges the site's graph component draws. `cargo xtask gen` writes one file per fixture plan and language under `site/static/gen/graph/`, and the browser engine projects the plan being edited (gf-wasm, op `project`), so a drawing made ahead and one made live cannot differ. It is derived from the typed plan and gf-model's node-kind registry, never written by hand, and carries no layout: the browser lays it out with ELK, and the plan's `ui` positions (which the authorized digest excludes) are not read, so no visual field can reach authorization. |
 | [lib.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/lib.rs) | Grand Finale contracts. |
+| [passes.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/passes.rs) | What the routes from a check-in to a step pass, asked of two AlgoGlyph kernels. |
 | [plan.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/plan.rs) | The plan document `grand-finale.plan/v1`: declared intent as a typed, acyclic graph of one cycle. Recurrence lives in the schedule node, never in an edge. |
+| [routes.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/routes.rs) | Whether one step of a plan leads to another, asked of AlgoGlyph's Dijkstra kernel (`workflow::search`): with every edge free, a route exists exactly when its cost is known. |
+| [soonest.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/soonest.rs) | The soonest an effect can happen after a check-in is due: the least time a cycle needs to reach each action, found by AlgoGlyph's Dijkstra kernel (`workflow::search`) over the plan's graph. |
 | [time.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/time.rs) | Virtual time: UTC instants as whole seconds and spans written as `<n>d`, `<n>h` or `<n>m`. |
 | [validate.rs](https://github.com/korczis/grand-finale/blob/main/crates/gf-model/src/validate.rs) | Validation of a plan: the enforcement boundary for structure, references, bounds and the static safety invariants. The editor shows this report; it never replaces it. |
 

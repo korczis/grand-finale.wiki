@@ -11,9 +11,11 @@ Generation, drift checks, link checks, wasm build and publish previews.
 | Folder | What it holds |
 |---|---|
 | [src/](xtask-src) | `cargo xtask <command>`: the repository's generators and gates. |
+| [tests/](xtask-tests) | The program itself, started as CI starts it: its exit code and where it says what is wrong. |
 
 | File | What it is |
 |---|---|
 | [Cargo.toml](https://github.com/korczis/grand-finale/blob/main/xtask/Cargo.toml) | Generation, drift checks, link checks, wasm build and publish previews. |
+| [coverage-exempt.toml](https://github.com/korczis/grand-finale/blob/main/xtask/coverage-exempt.toml) | Code no test runs, each with the reason (rule project.new-code-is-proven). |
 
 <!-- readme-index:end -->

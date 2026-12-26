@@ -10,7 +10,7 @@
 
 | File | What it is |
 |---|---|
-| [pre-commit](https://github.com/korczis/grand-finale/blob/main/githooks/pre-commit) | Pre-commit: the gates policy.yaml `enforcement` wires to this hook (doctor-on-commit, readme-index-on-commit). |
-| [pre-push](https://github.com/korczis/grand-finale/blob/main/githooks/pre-push) | Pre-push: the gate policy.yaml `enforcement` wires to this hook (finish-on-push). |
+| [pre-commit](https://github.com/korczis/grand-finale/blob/main/.githooks/pre-commit) | Pre-commit: the gates policy.yaml `enforcement` wires to this hook (doctor-on-commit, readme-index-on-commit). |
+| [pre-push](https://github.com/korczis/grand-finale/blob/main/.githooks/pre-push) | Pre-push: the gate policy.yaml `enforcement` wires to this hook (finish-on-push). |
 
 <!-- readme-index:end -->
